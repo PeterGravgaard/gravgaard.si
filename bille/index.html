@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Julegaver 🎄</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif;background:#0f3d2e;color:#222;min-height:100vh;padding:16px}
+.kort{max-width:820px;margin:20px auto;background:#fffdf7;border-radius:16px;padding:22px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+h1{color:#b3202a;margin:0 0 12px;font-size:1.6em}h2,h3{color:#0f3d2e}
+form{display:flex;gap:8px;flex-wrap:wrap}input{flex:1;min-width:0;font-size:18px;padding:12px;border:2px solid #ccc;border-radius:10px}
+button{font-size:18px;padding:12px 18px;border:0;border-radius:10px;background:#b3202a;color:#fff;font-weight:600}
+.fejl{color:#b3202a;margin-top:8px;min-height:1.2em}
+table{width:100%;border-collapse:collapse;margin:12px 0}th{background:#0f3d2e;color:#fff;text-align:left;padding:10px}
+td{padding:10px;border-bottom:1px solid #e6e0d0;vertical-align:top}tr:nth-child(even) td{background:#f6f1e4}
+@media(max-width:640px){thead{display:none}table,tbody,tr,td{display:block;width:100%}
+tr{margin:0 0 12px;border:1px solid #e6e0d0;border-radius:12px;overflow:hidden;background:#fff}
+tr:nth-child(even) td{background:#fff}td{border:0;border-bottom:1px solid #f0ead9;padding:8px 12px}
+td::before{content:attr(data-l);display:block;font-size:12px;color:#888;text-transform:uppercase}}
+</style></head><body><div class="kort">
+<div id="laas"><h1>🎁 Julegaver</h1><p>Skriv koden for at se oversigten.</p>
+<form id="f"><input id="k" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Kode" autofocus><button>Åbn</button></form>
+<div class="fejl" id="e"></div></div>
+<div id="ind" hidden></div></div>
+<script>
+const D={"s": "SMwyNMHuvPHSVLbwS9OH2Q==", "i": "6S+f0aZE0fkou9m6", "c": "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", "n": 250000};const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function aabn(kode){const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(kode),"PBKDF2",false,["deriveKey"]);
+const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:u(D.s),iterations:D.n,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+const p=await crypto.subtle.decrypt({name:"AES-GCM",iv:u(D.i)},key,u(D.c));
+document.getElementById("ind").innerHTML=new TextDecoder().decode(p);document.getElementById("ind").hidden=false;document.getElementById("laas").hidden=true;}
+document.getElementById("f").onsubmit=async e=>{e.preventDefault();const k=document.getElementById("k").value;
+try{await aabn(k);sessionStorage.setItem("gk",k)}catch(x){document.getElementById("e").textContent="Forkert kode, prøv igen."}};
+const g=sessionStorage.getItem("gk");if(g)aabn(g).catch(()=>sessionStorage.removeItem("gk"));
+</script></body></html>
