@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="da">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lasse på turen – 3D Hundeeventyr i Aalborg</title>
+    <script type="module" crossorigin src="/spil/assets/index-FdXa038Y.js"></script>
+    <link rel="stylesheet" crossorigin href="/spil/assets/index-CcogTqt_.css">
+  </head>
+  <body>
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Floating 2D score popups container -->
+    <div id="popup-layer"></div>
+
+    <!-- Top HUD -->
+    <header id="hud" class="hidden">
+      <div class="hud-left">
+        <div class="hud-avatar" title="Lasse">
+          <img src="/spil/images/lasse-portrait.png" alt="Lasse" />
+        </div>
+        <div class="hud-pill hearts-pill" id="hud-hearts" title="Liv">♥ ♥ ♥</div>
+        <div class="hud-pill coins-pill" title="Små hundegodbider">
+          <span class="treat-icon">🦴</span> <span id="hud-coins">0</span>
+        </div>
+        <div class="hud-pill toys-pill" title="Ruskede tøjbamser">
+          <span>🧸</span> <span id="hud-toys">0</span>
+        </div>
+        <div class="hud-pill stars-pill" id="hud-stars" title="3 Store godbider pr. bane">
+          <span class="star-slot" data-idx="0">🦴</span>
+          <span class="star-slot" data-idx="1">🦴</span>
+          <span class="star-slot" data-idx="2">🦴</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="level-badge" id="hud-level-title">1-1 Havnefronten & Limfjordsbroen</div>
+        <div id="star-power-bar" class="star-power-bar hidden">
+          <span>★ SUPER-GODBID ZOOMIES ★</span>
+          <div class="star-bar-track"><div id="star-bar-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-pill score-pill">SCORE <span id="hud-score">00000</span></div>
+        <div class="hud-pill highscore-pill" id="hud-highscore-pill" title="Din højeste score">🏆 <span id="hud-highscore">00000</span></div>
+        <button id="btn-pause" class="icon-btn" title="Hold tissepause (T / Esc)">⏸ Tissepause</button>
+        <button id="btn-stick" class="icon-btn active" title="Vis/skjul Lasses pind (P)">🪵 Pind</button>
+        <button id="btn-levels" class="icon-btn" title="Vælg bane">Baner</button>
+        <button id="btn-mute" class="icon-btn" title="Slå lyd til/fra">🔊</button>
+      </div>
+    </header>
+
+    <!-- Controls hint bar -->
+    <footer id="controls-bar" class="hidden">
+      <span><kbd>WASD</kbd> / <kbd>Piletaster</kbd> Løb</span>
+      <span><kbd>Space</kbd> Hop / Dobbelthop</span>
+      <span><kbd>Shift</kbd> Sprint</span>
+      <span><kbd>E</kbd> Ground Pound</span>
+      <span><kbd>B</kbd> Vov!</span>
+      <span><kbd>P</kbd> Pind</span>
+      <span><kbd>C</kbd> Centrer kamera</span>
+      <span><kbd>T</kbd> / <kbd>Esc</kbd> Tissepause</span>
+      <span><kbd>Q</kbd>/<kbd>R</kbd> eller <kbd>Træk mus</kbd> Kamera</span>
+    </footer>
+
+    <!-- Non-blocking Top Banner for Tissepause so Lasse stays completely visible in the center! -->
+    <section id="pause-overlay" class="pause-float hidden">
+      <div class="pause-card">
+        <img class="pause-portrait" src="/spil/images/lasse-portrait.png" alt="Lasse holder pause" />
+        <div class="pause-info">
+          <div class="brand-kicker">TISSEPAUSE 🐾</div>
+          <h3>Lasse tisser lige ved brandhanen...</h3>
+          <p>Alt står stille på banen, mens han letter ben. Tryk Fortsæt når han er færdig!</p>
+        </div>
+        <div class="pause-actions">
+          <button id="btn-resume-pause" class="cta-btn pause-cta">Fortsæt løbetur ▶</button>
+          <button id="btn-pause-menu" class="secondary-btn pause-sec">Skift bane</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Start / Level Select Screen -->
+    <section id="menu-overlay" class="overlay">
+      <div class="modal-card start-card">
+        <div class="hero-header">
+          <img class="lasse-portrait-lg" src="/spil/images/lasse-portrait.png" alt="Lasse gravhund" />
+          <div class="hero-titles">
+            <div class="brand-kicker">3D GRAVHUNDE-EVENTYR I AALBORG</div>
+            <h1 class="game-logo"><span>Lasse</span> på turen</h1>
+            <p class="subtitle">
+              Fang både små og store hundegodbider, rusk Lasses yndlings-tøjbamser så fyldet flyver, og giv ham en tissepause ved brandhanen undervejs!
+            </p>
+            <div class="menu-highscore-pill" id="menu-highscore">🏆 Highscore: 0</div>
+          </div>
+        </div>
+
+        <div class="level-grid" id="level-select-grid">
+          <button class="level-card selected" data-level="0">
+            <span class="lvl-num">BANE 1-1</span>
+            <strong>Havnefronten & Limfjordsbroen</strong>
+            <small>Utzon Center, sejlbåde, klapbro & Musikkens Hus</small>
+            <div class="lvl-meta-row">
+              <div class="lvl-stars" id="menu-stars-0">🦴 🦴 🦴</div>
+              <div class="lvl-best" id="menu-best-0">Rekord: 0</div>
+            </div>
+          </button>
+          <button class="level-card" data-level="1">
+            <span class="lvl-num">BANE 1-2</span>
+            <strong>Kildeparken & Aalborgtårnet</strong>
+            <small>De Syngende Træer, blomster & klatring til toppen</small>
+            <div class="lvl-meta-row">
+              <div class="lvl-stars" id="menu-stars-1">🦴 🦴 🦴</div>
+              <div class="lvl-best" id="menu-best-1">Rekord: 0</div>
+            </div>
+          </button>
+          <button class="level-card" data-level="2">
+            <span class="lvl-num">BANE 1-3</span>
+            <strong>Jomfru Ane Gade & Siloerne</strong>
+            <small>Lyskæder, hoppende parasoller & Portland-finale</small>
+            <div class="lvl-meta-row">
+              <div class="lvl-stars" id="menu-stars-2">🦴 🦴 🦴</div>
+              <div class="lvl-best" id="menu-best-2">Rekord: 0</div>
+            </div>
+          </button>
+        </div>
+
+        <button id="btn-play" class="cta-btn">Start turen med Lasse ▶</button>
+      </div>
+    </section>
+
+    <!-- Level Complete Modal -->
+    <section id="victory-overlay" class="overlay hidden">
+      <div class="modal-card victory-card">
+        <img class="lasse-portrait-vic" src="/spil/images/lasse-portrait.png" alt="Glad Lasse" />
+        <div class="brand-kicker">MÅLFLAG NÅET – VOV!</div>
+        <h2 id="victory-title">Bane Gennemført!</h2>
+        <div id="vic-new-record" class="new-record-badge hidden">🏆 NY HIGHSCORE!</div>
+        <div class="victory-stats">
+          <div class="stat-box">
+            <span>Flagstangs-bonus</span>
+            <strong id="vic-pole-bonus">+1000</strong>
+          </div>
+          <div class="stat-box">
+            <span>Store Godbider</span>
+            <strong id="vic-stars">🦴 🦴 🦴</strong>
+          </div>
+          <div class="stat-box">
+            <span>Samlet Score</span>
+            <strong id="vic-score">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Highscore</span>
+            <strong id="vic-highscore">0</strong>
+          </div>
+        </div>
+        <div class="victory-actions">
+          <button id="btn-replay" class="secondary-btn">Spil bane igen</button>
+          <button id="btn-next-level" class="cta-btn">Næste Aalborg-bane →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Toast banner (Checkpoints / Level Intro) -->
+    <div id="banner-toast" class="banner-toast hidden"></div>
+
+  </body>
+</html>
