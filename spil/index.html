@@ -2,10 +2,19 @@
 <html lang="da">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Lasse på turen" />
+    <meta name="theme-color" content="#0d1b2a" />
+    <link rel="manifest" href="/spil/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/spil/images/icon-lasse-app.png" />
     <title>Lasse på turen – 3D Hundeeventyr i Aalborg</title>
-    <script type="module" crossorigin src="/spil/assets/index-FdXa038Y.js"></script>
-    <link rel="stylesheet" crossorigin href="/spil/assets/index-CcogTqt_.css">
+    <script type="module" crossorigin src="/spil/assets/index-UVH_bdha.js"></script>
+    <link rel="stylesheet" crossorigin href="/spil/assets/index-CKmzRXh0.css">
   </head>
   <body>
     <canvas id="game-canvas"></canvas>
@@ -46,10 +55,26 @@
         <div class="hud-pill highscore-pill" id="hud-highscore-pill" title="Din højeste score">🏆 <span id="hud-highscore">00000</span></div>
         <button id="btn-pause" class="icon-btn" title="Hold tissepause (T / Esc)">⏸ Tissepause</button>
         <button id="btn-stick" class="icon-btn active" title="Vis/skjul Lasses pind (P)">🪵 Pind</button>
+        <button id="btn-touch-toggle" class="icon-btn" title="Vis/skjul touch-styring">📱</button>
         <button id="btn-levels" class="icon-btn" title="Vælg bane">Baner</button>
         <button id="btn-mute" class="icon-btn" title="Slå lyd til/fra">🔊</button>
       </div>
     </header>
+
+    <!-- Multi-touch virtual joystick & action buttons for iPhone / iPad -->
+    <div id="touch-controls" class="hidden">
+      <div id="joy-zone" class="joy-zone">
+        <div id="joy-knob" class="joy-knob"></div>
+      </div>
+      <div class="touch-actions">
+        <div class="touch-mini-row">
+          <button id="touch-center" class="touch-btn mini" type="button">🎯</button>
+          <button id="touch-bark" class="touch-btn mini" type="button">VOV</button>
+          <button id="touch-slam" class="touch-btn mini" type="button">SLAM</button>
+        </div>
+        <button id="touch-jump" class="touch-btn jump" type="button">HOP</button>
+      </div>
+    </div>
 
     <!-- Controls hint bar -->
     <footer id="controls-bar" class="hidden">
@@ -126,6 +151,11 @@
         </div>
 
         <button id="btn-play" class="cta-btn">Start turen med Lasse ▶</button>
+
+        <div class="leaderboard-panel">
+          <div class="leaderboard-title">🏆 Top 10 – Lasse på turen</div>
+          <div id="menu-leaderboard" class="leaderboard-list"></div>
+        </div>
       </div>
     </section>
 
@@ -154,6 +184,20 @@
             <strong id="vic-highscore">0</strong>
           </div>
         </div>
+
+        <div class="highscore-entry">
+          <input
+            id="highscore-name-input"
+            type="text"
+            maxlength="18"
+            placeholder="Skriv dit navn til highscore..."
+            autocomplete="off"
+          />
+          <button id="btn-save-highscore" class="cta-btn save-hs-btn">🏆 Gem på Highscore</button>
+        </div>
+        <div id="highscore-saved-msg" class="hs-saved-msg hidden">✓ Gemt på Highscore-tavlen!</div>
+        <div id="victory-leaderboard" class="leaderboard-list compact"></div>
+
         <div class="victory-actions">
           <button id="btn-replay" class="secondary-btn">Spil bane igen</button>
           <button id="btn-next-level" class="cta-btn">Næste Aalborg-bane →</button>

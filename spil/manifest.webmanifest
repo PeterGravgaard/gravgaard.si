@@ -1,0 +1,19 @@
+{
+  "name": "Lasse på turen",
+  "short_name": "Lasse",
+  "description": "3D hundeeventyr med gravhunden Lasse gennem Aalborg!",
+  "start_url": "/spil/",
+  "scope": "/spil/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0d1b2a",
+  "theme_color": "#0d1b2a",
+  "icons": [
+    {
+      "src": "/spil/images/icon-lasse-app.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
