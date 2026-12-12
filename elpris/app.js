@@ -91,6 +91,9 @@
     heroHeading: document.getElementById("hero-heading"),
     heroPrice: document.getElementById("hero-price"),
     heroHourRange: document.getElementById("hero-hour-range"),
+    heroExtremes: document.getElementById("hero-extremes"),
+    heroMinBtn: document.getElementById("hero-min-btn"),
+    heroMaxBtn: document.getElementById("hero-max-btn"),
     heroNote: document.getElementById("hero-note"),
     modeAwake: document.getElementById("mode-awake"),
     modeAll: document.getElementById("mode-all"),
@@ -108,6 +111,7 @@
     chartHighlightInfo: document.getElementById("chart-highlight-info"),
     chartHighlightText: document.getElementById("chart-highlight-text"),
     clearHighlightBtn: document.getElementById("clear-highlight-btn"),
+    chartPeakStrip: document.getElementById("chart-peak-strip"),
     chartWrap: document.getElementById("chart-wrap"),
     chartBars: document.getElementById("chart-bars"),
     chartAxis: document.getElementById("chart-axis"),
@@ -705,6 +709,7 @@
       els.heroPrice.textContent = "— kr.";
       els.heroHourRange.textContent = "kl. —";
       els.heroTariffBadge.textContent = "—";
+      els.heroExtremes.classList.add("hidden");
       els.heroNote.textContent = "Forbinder til elprisenligenu.dk…";
       return;
     }
@@ -713,7 +718,10 @@
     els.heroCard.classList.add(`tone-${tone}`);
     els.heroStatusPill.classList.add(`tone-${tone}`);
 
-    if (tone === "green") {
+    if (currentHourObj.price >= 5.0) {
+      els.heroStatusLabel.textContent = "Ekstremt dyr";
+      els.heroHeading.textContent = "Meget dyr spidsbelastning — vent hvis du kan";
+    } else if (tone === "green") {
       els.heroStatusLabel.textContent = "Billig strøm";
       els.heroHeading.textContent = "Billig lige nu — sæt bare gang i den";
     } else if (tone === "yellow") {
@@ -738,19 +746,42 @@
       }
     }
 
-    // Find billigste kommende time
+    // Find billigste og dyreste kommende time
     const upcoming = remainingHours.length ? remainingHours : [currentHourObj];
     const cheapest = upcoming.reduce((min, h) => (h.price < min.price ? h : min), upcoming[0]);
+    const mostExpensive = upcoming.reduce((max, h) => (h.price > max.price ? h : max), upcoming[0]);
+
     const cheapestDay = cheapest.dateStr === state.todayDateStr ? "i dag" : "i morgen";
-    const tomorrowText = hasTomorrow
+    const expensiveDay = mostExpensive.dateStr === state.todayDateStr ? "i dag" : "i morgen";
+
+    els.heroExtremes.classList.remove("hidden");
+
+    els.heroMinBtn.dataset.key = cheapest.key;
+    els.heroMinBtn.dataset.dayType = cheapest.dayType;
+    els.heroMinBtn.innerHTML = `
+      <span class="hero-extreme-btn-left">
+        <span class="hero-extreme-dot" aria-hidden="true"></span>
+        <span>Billigst: ${cheapestDay} ${formatHourRange(cheapest.hour, 1)}</span>
+      </span>
+      <span class="hero-extreme-price">${formatKr(cheapest.price)} kr./kWh</span>
+    `;
+
+    const isExtremePeak = mostExpensive.price >= 5.0;
+    const peakTitle = isExtremePeak ? "Høj spidsbelastning" : "Dyreste spids";
+    els.heroMaxBtn.classList.toggle("is-extreme", isExtremePeak);
+    els.heroMaxBtn.dataset.key = mostExpensive.key;
+    els.heroMaxBtn.dataset.dayType = mostExpensive.dayType;
+    els.heroMaxBtn.innerHTML = `
+      <span class="hero-extreme-btn-left">
+        <span class="hero-extreme-dot" aria-hidden="true"></span>
+        <span>${peakTitle}: ${expensiveDay} ${formatHourRange(mostExpensive.hour, 1)}</span>
+      </span>
+      <span class="hero-extreme-price">${formatKr(mostExpensive.price)} kr./kWh</span>
+    `;
+
+    els.heroNote.textContent = hasTomorrow
       ? "Morgendagens priser er klar."
       : "Morgendagens priser kommer ca. kl. 13.";
-
-    if (cheapest.key === currentHourObj.key) {
-      els.heroNote.textContent = `Dette er den billigste time lige nu. ${tomorrowText}`;
-    } else {
-      els.heroNote.textContent = `Billigste kommende time: ${cheapestDay} ${formatHourRange(cheapest.hour, 1)} (${formatKr(cheapest.price)} kr./kWh). ${tomorrowText}`;
-    }
   }
 
   function renderAppliances(remainingHours, nowParts) {
@@ -942,6 +973,8 @@
     els.chartAxis.innerHTML = "";
 
     if (!series.length) {
+      els.chartPeakStrip.classList.add("hidden");
+      els.chartWrap.classList.remove("has-raised-peak");
       const empty = document.createElement("div");
       empty.style.cssText = "width:100%;text-align:center;align-self:center;color:var(--text-secondary);font-size:0.88rem;padding:24px 8px;";
       empty.textContent =
@@ -959,12 +992,29 @@
       state.inspectedKey = nowInSeries ? nowInSeries.key : series[0].key;
     }
 
+    const peakHour = series.reduce((max, h) => (h.price > max.price ? h : max), series[0]);
+    const peakDayLabel = peakHour.dateStr === state.todayDateStr ? "i dag" : "i morgen";
+    const isPeakExtreme = peakHour.price >= 5.0;
+    els.chartPeakStrip.classList.remove("hidden");
+    els.chartPeakStrip.classList.toggle("is-extreme", isPeakExtreme);
+    els.chartPeakStrip.dataset.key = peakHour.key;
+    els.chartPeakStrip.dataset.dayType = peakHour.dayType;
+    els.chartPeakStrip.innerHTML = `
+      <span>${isPeakExtreme ? "Høj spidsbelastning" : "Dyreste spidsbelastning"} ${peakDayLabel}: ${formatHourRange(peakHour.hour, 1)}</span>
+      <strong>${formatKr(peakHour.price)} kr./kWh</strong>
+    `;
+
     const maxPrice = Math.max(...series.map((h) => h.price), 0.5);
     const minPrice = Math.min(...series.map((h) => h.price), 0);
     const baseline = minPrice < 0 ? minPrice : 0;
     const range = Math.max(maxPrice - baseline, 0.25);
 
     const nowParts = getCopenhagenParts();
+    const nowIdx = series.findIndex((h) => h.key === currentKey);
+    const peakIdx = series.findIndex((h) => h.key === peakHour.key);
+    const raisePeakTag =
+      nowIdx >= 0 && peakIdx >= 0 && peakIdx !== nowIdx && Math.abs(peakIdx - nowIdx) <= 5;
+    els.chartWrap.classList.toggle("has-raised-peak", raisePeakTag);
 
     series.forEach((h, idx) => {
       const col = document.createElement("div");
@@ -972,11 +1022,13 @@
       col.dataset.key = h.key;
 
       const isNow = h.key === currentKey;
+      const isPeakMax = h.key === peakHour.key;
       const isPast = h.dateStr === state.todayDateStr && h.hour < nowParts.hour;
       const isPeak = h.hour >= 17 && h.hour < 21;
       const isInWindow = windowKeys.has(h.key);
       const isActive = h.key === state.inspectedKey;
       const isDaySplit = state.chartDay === "both" && idx > 0 && h.hour === 0;
+      const edgeClass = idx <= 1 ? " is-edge-left" : idx >= series.length - 2 ? " is-edge-right" : "";
 
       if (isPast) col.classList.add("is-past");
       if (isPeak) col.classList.add("is-peak-hour");
@@ -986,8 +1038,13 @@
 
       if (isNow) {
         const tag = document.createElement("span");
-        tag.className = "bar-now-tag";
-        tag.textContent = "NU";
+        tag.className = `bar-now-tag${isPeakMax ? " is-peak-max" : ""}${edgeClass}`;
+        tag.textContent = isPeakMax ? "NU · TOP" : "NU";
+        col.appendChild(tag);
+      } else if (isPeakMax) {
+        const tag = document.createElement("span");
+        tag.className = `bar-peak-tag${raisePeakTag ? " is-raised" : ""}${edgeClass}`;
+        tag.textContent = `${formatKr(peakHour.price, 1)} kr`;
         col.appendChild(tag);
       }
 
@@ -1284,6 +1341,28 @@
       state.selectedApplianceId = null;
       renderAll();
     });
+
+    const focusChartHourFromBtn = (btn) => {
+      const key = btn.dataset.key;
+      const dayType = btn.dataset.dayType;
+      if (!key) return;
+      if (dayType && state.chartDay !== "both" && state.chartDay !== dayType) {
+        state.chartDay = dayType;
+      }
+      state.inspectedKey = key;
+      renderAll();
+      const chartEl = els.chartWrap.closest(".chart-card");
+      if (chartEl) {
+        const rect = chartEl.getBoundingClientRect();
+        if (rect.top < 0 || rect.top > window.innerHeight * 0.55) {
+          chartEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+    };
+
+    els.chartPeakStrip.addEventListener("click", () => focusChartHourFromBtn(els.chartPeakStrip));
+    els.heroMinBtn.addEventListener("click", () => focusChartHourFromBtn(els.heroMinBtn));
+    els.heroMaxBtn.addEventListener("click", () => focusChartHourFromBtn(els.heroMaxBtn));
 
     els.dismissInstallBtn.addEventListener("click", () => {
       state.forceShowInstallGuide = false;

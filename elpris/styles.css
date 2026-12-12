@@ -315,11 +315,76 @@ button {
   color: var(--text);
 }
 
-.hero-note {
-  margin: 12px 0 0;
+.hero-extremes {
+  margin-top: 12px;
   padding-top: 10px;
   border-top: 1px solid var(--border);
-  font-size: 0.88rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hero-extreme-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  font-size: 0.82rem;
+  text-align: left;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.hero-extreme-btn-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.hero-extreme-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.hero-extreme-btn.is-low .hero-extreme-dot {
+  background: var(--green);
+}
+
+.hero-extreme-btn.is-high {
+  background: var(--red-soft);
+  border-color: var(--red-border);
+}
+
+.hero-extreme-btn.is-high .hero-extreme-dot {
+  background: var(--red);
+}
+
+.hero-extreme-btn.is-high.is-extreme {
+  border-color: var(--red);
+}
+
+.hero-extreme-price {
+  font-weight: 750;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.hero-extreme-btn.is-high .hero-extreme-price {
+  color: var(--red);
+}
+
+.hero-note {
+  margin: 8px 0 0;
+  padding-top: 0;
+  border-top: none;
+  font-size: 0.8rem;
   color: var(--text-secondary);
 }
 
@@ -704,6 +769,10 @@ button {
   padding-top: 18px;
 }
 
+.chart-wrap.has-raised-peak {
+  padding-top: 42px;
+}
+
 .chart-bars {
   height: 170px;
   display: flex;
@@ -766,6 +835,34 @@ button {
   opacity: 1;
 }
 
+.chart-peak-strip {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--red-soft);
+  border: 1px solid var(--red-border);
+  color: var(--red);
+  font-size: 0.81rem;
+  font-weight: 650;
+  text-align: left;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.chart-peak-strip.is-extreme {
+  background: var(--red);
+  border-color: var(--red);
+  color: #FFFFFF;
+}
+
+.chart-peak-strip strong {
+  font-weight: 800;
+}
+
 .bar-now-tag {
   position: absolute;
   top: -17px;
@@ -777,6 +874,40 @@ button {
   padding: 1px 4px;
   border-radius: 4px;
   white-space: nowrap;
+}
+
+.bar-now-tag.is-peak-max {
+  color: var(--red);
+  background: var(--red-soft);
+  border: 1px solid var(--red-border);
+}
+
+.bar-peak-tag {
+  position: absolute;
+  top: -17px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--red);
+  background: var(--red-soft);
+  border: 1px solid var(--red-border);
+  padding: 1px 4px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.bar-peak-tag.is-raised {
+  top: -40px;
+}
+
+.bar-peak-tag.is-edge-left,
+.bar-now-tag.is-edge-left {
+  left: 0;
+}
+
+.bar-peak-tag.is-edge-right,
+.bar-now-tag.is-edge-right {
+  right: 0;
 }
 
 .chart-axis {

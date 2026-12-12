@@ -87,6 +87,9 @@
             <button type="button" class="chip-clear" id="clear-highlight-btn">Vis alle</button>
           </div>
 
+          <!-- Dyreste spidsbelastning -->
+          <button type="button" class="chart-peak-strip hidden" id="chart-peak-strip"></button>
+
           <!-- Søjlegraf -->
           <div class="chart-wrap" id="chart-wrap">
             <div class="chart-bars" id="chart-bars" role="img" aria-label="Timepriser for strøm i Aalborg"></div>
@@ -133,6 +136,11 @@
               <span>pr. kWh</span>
               <span id="hero-hour-range" class="hero-hour-range">kl. —</span>
             </div>
+          </div>
+
+          <div class="hero-extremes hidden" id="hero-extremes">
+            <button type="button" class="hero-extreme-btn is-low" id="hero-min-btn"></button>
+            <button type="button" class="hero-extreme-btn is-high" id="hero-max-btn"></button>
           </div>
 
           <p class="hero-note" id="hero-note">Tjekker priser for i dag og i morgen…</p>
