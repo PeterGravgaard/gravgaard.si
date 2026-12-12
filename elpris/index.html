@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Elpris · Aalborg</title>
+  <meta name="description" content="Se nemt hvornår strømmen er billigst i Aalborg til vask og bagning.">
+
+  <!-- iOS / iPhone PWA -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Elpris">
+  <meta name="format-detection" content="telephone=no">
+
+  <meta name="theme-color" content="#F5F6F2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F1419" media="(prefers-color-scheme: dark)">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-title-group">
+        <h1 class="topbar-title">Elpris · Aalborg</h1>
+        <p class="topbar-subtitle" id="current-datetime">Indlæser dato…</p>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="refresh-btn" aria-label="Opdater elpriser" title="Opdater elpriser">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <polyline points="21 3 21 9 15 9"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="settings-btn" aria-label="Indstillinger" title="Indstillinger">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Statusbanner ved offline eller cache -->
+    <div class="status-banner hidden" id="status-banner" role="status" aria-live="polite"></div>
+
+    <!-- 1. Hero-kort: Lige nu -->
+    <section class="card hero-card" id="hero-card" aria-labelledby="hero-heading">
+      <div class="hero-top">
+        <span class="status-pill" id="hero-status-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="hero-status-label">Henter…</span>
+        </span>
+        <span class="tariff-badge" id="hero-tariff-badge">—</span>
+      </div>
+
+      <h2 class="hero-verdict" id="hero-heading">Henter elpriser for Aalborg…</h2>
+
+      <div class="hero-price-row">
+        <div class="hero-price" id="hero-price">— kr.</div>
+        <div class="hero-unit">
+          <span>pr. kWh</span>
+          <span id="hero-hour-range" class="hero-hour-range">kl. —</span>
+        </div>
+      </div>
+
+      <p class="hero-note" id="hero-note">Tjekker priser for i dag og i morgen…</p>
+    </section>
+
+    <!-- 2. Hovedfokus: Hvornår skal du starte? -->
+    <section class="section" aria-labelledby="appliances-heading">
+      <div class="section-header">
+        <h2 class="section-title" id="appliances-heading">Hvornår skal du starte?</h2>
+        <div class="segmented" role="tablist" aria-label="Tidsvindue">
+          <button type="button" class="seg-btn is-active" id="mode-awake" role="tab" aria-selected="true" data-mode="awake">
+            Vågen tid
+          </button>
+          <button type="button" class="seg-btn" id="mode-all" role="tab" aria-selected="false" data-mode="all">
+            Inkl. nat
+          </button>
+        </div>
+      </div>
+      <p class="section-hint" id="mode-hint">Finder bedste tidspunkt mellem kl. 07 og 22.</p>
+
+      <!-- 2 store primære handlingskort -->
+      <div class="appliance-primary-grid" id="primary-appliances"></div>
+
+      <!-- 2 kompakte sekundære handlingskort -->
+      <div class="appliance-secondary-grid" id="secondary-appliances"></div>
+    </section>
+
+    <!-- 3. Priser time for time (interaktiv graf) -->
+    <section class="section card chart-card" aria-labelledby="chart-heading">
+      <div class="chart-header">
+        <h2 class="section-title" id="chart-heading">Priser time for time</h2>
+        <div class="day-tabs" role="tablist" aria-label="Vælg dag">
+          <button type="button" class="day-tab is-active" role="tab" aria-selected="true" data-day="today">I dag</button>
+          <button type="button" class="day-tab" role="tab" aria-selected="false" data-day="tomorrow" id="tab-tomorrow">
+            I morgen
+          </button>
+          <button type="button" class="day-tab" role="tab" aria-selected="false" data-day="both" id="tab-both">
+            Begge
+          </button>
+        </div>
+      </div>
+
+      <!-- Inspektør over grafen -->
+      <div class="inspector-box" id="inspector-box">
+        <div class="inspector-main">
+          <div>
+            <div class="inspector-time" id="inspector-time">Tryk på en søjle</div>
+            <div class="inspector-sub" id="inspector-sub">Glid fingeren hen over grafen for at se priser</div>
+          </div>
+          <div class="inspector-price-wrap">
+            <div class="inspector-price" id="inspector-price">—</div>
+            <div class="inspector-zone" id="inspector-zone">—</div>
+          </div>
+        </div>
+        <div class="inspector-breakdown" id="inspector-breakdown"></div>
+        <div class="inspector-appliances" id="inspector-appliances"></div>
+      </div>
+
+      <!-- Aktivt markeret apparat-chip -->
+      <div class="chart-highlight-info hidden" id="chart-highlight-info">
+        <span id="chart-highlight-text"></span>
+        <button type="button" class="chip-clear" id="clear-highlight-btn">Vis alle</button>
+      </div>
+
+      <!-- Søjlegraf -->
+      <div class="chart-wrap" id="chart-wrap">
+        <div class="chart-bars" id="chart-bars" role="img" aria-label="Timepriser for strøm i Aalborg"></div>
+        <div class="chart-axis" id="chart-axis"></div>
+      </div>
+
+      <div class="chart-legend">
+        <span class="legend-item"><span class="legend-dot green"></span>Billig</span>
+        <span class="legend-item"><span class="legend-dot yellow"></span>Normal</span>
+        <span class="legend-item"><span class="legend-dot red"></span>Dyr</span>
+        <span class="legend-item"><span class="legend-dot window"></span>Valgt tidsrum</span>
+        <span class="legend-item"><span class="legend-dot peak"></span>17–21 spidslast</span>
+      </div>
+    </section>
+
+    <!-- 4. Udfoldelig time-oversigt -->
+    <section class="section">
+      <details class="card hour-list-details" id="hour-list-details">
+        <summary class="hour-list-summary">
+          <span>Se alle timer som liste</span>
+          <span class="summary-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="hour-list" id="hour-list"></div>
+      </details>
+    </section>
+
+    <!-- 5. iPhone "Tilføj som app"-kort -->
+    <section class="card install-card hidden" id="install-card" aria-labelledby="install-heading">
+      <div class="install-header">
+        <div class="install-title-wrap">
+          <img src="icons/apple-touch-icon.png" alt="" class="install-icon" width="40" height="40">
+          <div>
+            <h2 class="install-title" id="install-heading">Gem som app på din iPhone</h2>
+            <p class="install-sub">Så ligger den på hjemmeskærmen ligesom en almindelig app.</p>
+          </div>
+        </div>
+        <button type="button" class="icon-close-btn" id="dismiss-install-btn" aria-label="Luk guide">✕</button>
+      </div>
+      <ol class="install-steps">
+        <li>
+          Tryk på <strong>Del-knappen</strong>
+          <span class="ios-share-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+              <polyline points="16 6 12 2 8 6"/>
+              <line x1="12" y1="2" x2="12" y2="15"/>
+            </svg>
+          </span>
+          nederst i Safari.
+        </li>
+        <li>Scroll lidt ned og vælg <strong>“Føj til hjemmeskærm”</strong>.</li>
+        <li>Tryk på <strong>Tilføj</strong> øverst til højre.</li>
+      </ol>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>gravgaard.si · OK El · Aalborg (DK1) · <span id="last-updated">Ikke opdateret endnu</span></p>
+      <p class="footer-links">
+        Priser inkl. moms &amp; 2026-tariffer ·
+        <button type="button" class="link-btn" id="show-install-btn">Vis iPhone-guide</button>
+      </p>
+    </footer>
+  </div>
+
+  <!-- Indstillinger Modal (iOS bottom sheet) -->
+  <div class="modal-backdrop hidden" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="settings-title">Indstillinger</h2>
+        <button type="button" class="sheet-done-btn" id="close-settings-btn">Færdig</button>
+      </div>
+
+      <div class="sheet-body">
+        <div class="setting-group">
+          <label class="setting-label" for="setting-price-mode">Prisvisning</label>
+          <select id="setting-price-mode" class="setting-input">
+            <option value="total">Samlet pris (inkl. N1, afgift &amp; moms)</option>
+            <option value="spot">Kun ren spotpris (inkl. moms)</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label" for="setting-grid">Netselskab (Aalborg)</label>
+          <select id="setting-grid" class="setting-input">
+            <option value="n1">N1 (Aalborg — standard)</option>
+            <option value="nordenergi">Nord Energi Net (fx Nørresundby)</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label" for="setting-ok-plan">OK El-aftale</label>
+          <select id="setting-ok-plan" class="setting-input">
+            <option value="ok_lav">OK El Lavt Forbrug (0,19 kr./kWh · 0 kr./md.)</option>
+            <option value="ok_lav_vind">OK El Lavt Forbrug + Vindstrøm (0,25 kr./kWh)</option>
+            <option value="ok_hoej">OK El Højt Forbrug (0,00 kr./kWh · 49 kr./md.)</option>
+            <option value="ok_hoej_vind">OK El Højt Forbrug + Vindstrøm (0,06 kr./kWh)</option>
+            <option value="custom">Andet tillæg (indtast selv)</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label" for="setting-markup">OK / elselskab tillæg (kr./kWh inkl. moms)</label>
+          <input id="setting-markup" type="number" step="0.01" min="0" max="2" inputmode="decimal" class="setting-input" placeholder="0.19">
+        </div>
+
+        <div class="setting-row-2">
+          <div class="setting-group">
+            <label class="setting-label" for="setting-wake-start">Vågen tid fra</label>
+            <select id="setting-wake-start" class="setting-input"></select>
+          </div>
+          <div class="setting-group">
+            <label class="setting-label" for="setting-wake-end">Vågen tid til</label>
+            <select id="setting-wake-end" class="setting-input"></select>
+          </div>
+        </div>
+
+        <div class="setting-divider"></div>
+        <h3 class="setting-subtitle">Apparater (varighed &amp; strømforbrug)</h3>
+        <div class="appliance-settings-list" id="appliance-settings-list"></div>
+
+        <button type="button" class="reset-btn" id="reset-settings-btn">Nulstil til standardindstillinger</button>
+
+        <div class="info-box">
+          <strong>Om 2026-priserne hos OK i Aalborg</strong>
+          <p>
+            Elpriser hentes live fra <code>elprisenligenu.dk</code> (Vestdanmark DK1) og tillægges 25 % moms,
+            OK's pristillæg (Lavt Forbrug: 19 øre/kWh inkl. moms og 0 kr./md.; Højt Forbrug: 0 øre/kWh og 49 kr./md.;
+            evt. +6 øre ved Dansk vindstrøm), Energinets 2026-tariffer (14,38 øre/kWh inkl. moms),
+            elafgift på 1,0 øre/kWh inkl. moms (2026–2027 sats) samt den aktuelle tidszone-tarif fra dit
+            valgte netselskab i Aalborg (bl.a. N1 spidslast kl. 17–21).
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
