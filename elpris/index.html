@@ -48,113 +48,119 @@
     <!-- Statusbanner ved offline eller cache -->
     <div class="status-banner hidden" id="status-banner" role="status" aria-live="polite"></div>
 
-    <!-- 1. Priser time for time (interaktiv graf øverst) -->
-    <section class="section card chart-card" aria-labelledby="chart-heading">
-      <div class="chart-header">
-        <h2 class="section-title" id="chart-heading">Priser time for time</h2>
-        <div class="day-tabs" role="tablist" aria-label="Vælg dag">
-          <button type="button" class="day-tab is-active" role="tab" aria-selected="true" data-day="today">I dag</button>
-          <button type="button" class="day-tab" role="tab" aria-selected="false" data-day="tomorrow" id="tab-tomorrow">
-            I morgen
-          </button>
-          <button type="button" class="day-tab" role="tab" aria-selected="false" data-day="both" id="tab-both">
-            Begge
-          </button>
-        </div>
-      </div>
-
-      <!-- Inspektør over grafen -->
-      <div class="inspector-box" id="inspector-box">
-        <div class="inspector-main">
-          <div>
-            <div class="inspector-time" id="inspector-time">Tryk på en søjle</div>
-            <div class="inspector-sub" id="inspector-sub">Glid fingeren hen over grafen for at se priser</div>
+    <main class="dashboard-grid">
+      <div class="dashboard-col-main">
+        <!-- 1. Priser time for time (interaktiv graf øverst) -->
+        <section class="section card chart-card" aria-labelledby="chart-heading">
+          <div class="chart-header">
+            <h2 class="section-title" id="chart-heading">Priser time for time</h2>
+            <div class="day-tabs" role="tablist" aria-label="Vælg dag">
+              <button type="button" class="day-tab is-active" role="tab" aria-selected="true" data-day="today">I dag</button>
+              <button type="button" class="day-tab" role="tab" aria-selected="false" data-day="tomorrow" id="tab-tomorrow">
+                I morgen
+              </button>
+              <button type="button" class="day-tab" role="tab" aria-selected="false" data-day="both" id="tab-both">
+                Begge
+              </button>
+            </div>
           </div>
-          <div class="inspector-price-wrap">
-            <div class="inspector-price" id="inspector-price">—</div>
-            <div class="inspector-zone" id="inspector-zone">—</div>
+
+          <!-- Inspektør over grafen -->
+          <div class="inspector-box" id="inspector-box">
+            <div class="inspector-main">
+              <div>
+                <div class="inspector-time" id="inspector-time">Tryk på en søjle</div>
+                <div class="inspector-sub" id="inspector-sub">Glid fingeren hen over grafen for at se priser</div>
+              </div>
+              <div class="inspector-price-wrap">
+                <div class="inspector-price" id="inspector-price">—</div>
+                <div class="inspector-zone" id="inspector-zone">—</div>
+              </div>
+            </div>
+            <div class="inspector-breakdown" id="inspector-breakdown"></div>
+            <div class="inspector-appliances" id="inspector-appliances"></div>
           </div>
-        </div>
-        <div class="inspector-breakdown" id="inspector-breakdown"></div>
-        <div class="inspector-appliances" id="inspector-appliances"></div>
+
+          <!-- Aktivt markeret apparat-chip -->
+          <div class="chart-highlight-info hidden" id="chart-highlight-info">
+            <span id="chart-highlight-text"></span>
+            <button type="button" class="chip-clear" id="clear-highlight-btn">Vis alle</button>
+          </div>
+
+          <!-- Søjlegraf -->
+          <div class="chart-wrap" id="chart-wrap">
+            <div class="chart-bars" id="chart-bars" role="img" aria-label="Timepriser for strøm i Aalborg"></div>
+            <div class="chart-axis" id="chart-axis"></div>
+          </div>
+
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-dot green"></span>Billig</span>
+            <span class="legend-item"><span class="legend-dot yellow"></span>Normal</span>
+            <span class="legend-item"><span class="legend-dot red"></span>Dyr</span>
+            <span class="legend-item"><span class="legend-dot window"></span>Valgt tidsrum</span>
+            <span class="legend-item"><span class="legend-dot peak"></span>17–21 spidslast</span>
+          </div>
+        </section>
+
+        <!-- 4. Udfoldelig time-oversigt -->
+        <section class="section hour-list-section">
+          <details class="card hour-list-details" id="hour-list-details">
+            <summary class="hour-list-summary">
+              <span>Se alle timer som liste</span>
+              <span class="summary-chevron" aria-hidden="true">▾</span>
+            </summary>
+            <div class="hour-list" id="hour-list"></div>
+          </details>
+        </section>
       </div>
 
-      <!-- Aktivt markeret apparat-chip -->
-      <div class="chart-highlight-info hidden" id="chart-highlight-info">
-        <span id="chart-highlight-text"></span>
-        <button type="button" class="chip-clear" id="clear-highlight-btn">Vis alle</button>
+      <div class="dashboard-col-side">
+        <!-- 2. Hero-kort: Lige nu -->
+        <section class="card hero-card" id="hero-card" aria-labelledby="hero-heading">
+          <div class="hero-top">
+            <span class="status-pill" id="hero-status-pill">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="hero-status-label">Henter…</span>
+            </span>
+            <span class="tariff-badge" id="hero-tariff-badge">—</span>
+          </div>
+
+          <h2 class="hero-verdict" id="hero-heading">Henter elpriser for Aalborg…</h2>
+
+          <div class="hero-price-row">
+            <div class="hero-price" id="hero-price">— kr.</div>
+            <div class="hero-unit">
+              <span>pr. kWh</span>
+              <span id="hero-hour-range" class="hero-hour-range">kl. —</span>
+            </div>
+          </div>
+
+          <p class="hero-note" id="hero-note">Tjekker priser for i dag og i morgen…</p>
+        </section>
+
+        <!-- 3. Hovedfokus: Hvornår skal du starte? -->
+        <section class="section appliances-section" aria-labelledby="appliances-heading">
+          <div class="section-header">
+            <h2 class="section-title" id="appliances-heading">Hvornår skal du starte?</h2>
+            <div class="segmented" role="tablist" aria-label="Tidsvindue">
+              <button type="button" class="seg-btn is-active" id="mode-awake" role="tab" aria-selected="true" data-mode="awake">
+                Vågen tid
+              </button>
+              <button type="button" class="seg-btn" id="mode-all" role="tab" aria-selected="false" data-mode="all">
+                Inkl. nat
+              </button>
+            </div>
+          </div>
+          <p class="section-hint" id="mode-hint">Finder bedste tidspunkt mellem kl. 07 og 22.</p>
+
+          <!-- Primære handlingskort -->
+          <div class="appliance-primary-grid" id="primary-appliances"></div>
+
+          <!-- Sekundære handlingskort -->
+          <div class="appliance-secondary-grid" id="secondary-appliances"></div>
+        </section>
       </div>
-
-      <!-- Søjlegraf -->
-      <div class="chart-wrap" id="chart-wrap">
-        <div class="chart-bars" id="chart-bars" role="img" aria-label="Timepriser for strøm i Aalborg"></div>
-        <div class="chart-axis" id="chart-axis"></div>
-      </div>
-
-      <div class="chart-legend">
-        <span class="legend-item"><span class="legend-dot green"></span>Billig</span>
-        <span class="legend-item"><span class="legend-dot yellow"></span>Normal</span>
-        <span class="legend-item"><span class="legend-dot red"></span>Dyr</span>
-        <span class="legend-item"><span class="legend-dot window"></span>Valgt tidsrum</span>
-        <span class="legend-item"><span class="legend-dot peak"></span>17–21 spidslast</span>
-      </div>
-    </section>
-
-    <!-- 2. Hero-kort: Lige nu -->
-    <section class="card hero-card" id="hero-card" aria-labelledby="hero-heading">
-      <div class="hero-top">
-        <span class="status-pill" id="hero-status-pill">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span id="hero-status-label">Henter…</span>
-        </span>
-        <span class="tariff-badge" id="hero-tariff-badge">—</span>
-      </div>
-
-      <h2 class="hero-verdict" id="hero-heading">Henter elpriser for Aalborg…</h2>
-
-      <div class="hero-price-row">
-        <div class="hero-price" id="hero-price">— kr.</div>
-        <div class="hero-unit">
-          <span>pr. kWh</span>
-          <span id="hero-hour-range" class="hero-hour-range">kl. —</span>
-        </div>
-      </div>
-
-      <p class="hero-note" id="hero-note">Tjekker priser for i dag og i morgen…</p>
-    </section>
-
-    <!-- 3. Hovedfokus: Hvornår skal du starte? -->
-    <section class="section" aria-labelledby="appliances-heading">
-      <div class="section-header">
-        <h2 class="section-title" id="appliances-heading">Hvornår skal du starte?</h2>
-        <div class="segmented" role="tablist" aria-label="Tidsvindue">
-          <button type="button" class="seg-btn is-active" id="mode-awake" role="tab" aria-selected="true" data-mode="awake">
-            Vågen tid
-          </button>
-          <button type="button" class="seg-btn" id="mode-all" role="tab" aria-selected="false" data-mode="all">
-            Inkl. nat
-          </button>
-        </div>
-      </div>
-      <p class="section-hint" id="mode-hint">Finder bedste tidspunkt mellem kl. 07 og 22.</p>
-
-      <!-- Primære handlingskort -->
-      <div class="appliance-primary-grid" id="primary-appliances"></div>
-
-      <!-- Sekundære handlingskort -->
-      <div class="appliance-secondary-grid" id="secondary-appliances"></div>
-    </section>
-
-    <!-- 4. Udfoldelig time-oversigt -->
-    <section class="section">
-      <details class="card hour-list-details" id="hour-list-details">
-        <summary class="hour-list-summary">
-          <span>Se alle timer som liste</span>
-          <span class="summary-chevron" aria-hidden="true">▾</span>
-        </summary>
-        <div class="hour-list" id="hour-list"></div>
-      </details>
-    </section>
+    </main>
 
     <!-- 5. iPhone "Tilføj som app"-kort -->
     <section class="card install-card hidden" id="install-card" aria-labelledby="install-heading">

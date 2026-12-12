@@ -74,7 +74,8 @@
     usingCache: false,
     lastUpdatedIso: null,
     lastCheckedHourKey: "",
-    isFetching: false
+    isFetching: false,
+    forceShowInstallGuide: false
   };
 
   // DOM-elementer
@@ -889,7 +890,13 @@
         }
         renderAll();
         if (selecting) {
-          els.chartWrap.closest(".chart-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          const chartEl = els.chartWrap.closest(".chart-card");
+          if (chartEl) {
+            const rect = chartEl.getBoundingClientRect();
+            if (rect.top < 0 || rect.top > window.innerHeight * 0.55) {
+              chartEl.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          }
         }
       };
 
@@ -1101,9 +1108,14 @@
     const isStandalone =
       window.matchMedia("(display-mode: standalone)").matches ||
       window.navigator.standalone === true;
+    const isIOS =
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     const dismissed = localStorage.getItem(INSTALL_DISMISSED_KEY) === "1";
 
-    if (isStandalone || dismissed) {
+    if (state.forceShowInstallGuide) {
+      els.installCard.classList.remove("hidden");
+    } else if (!isIOS || isStandalone || dismissed) {
       els.installCard.classList.add("hidden");
     } else {
       els.installCard.classList.remove("hidden");
@@ -1274,11 +1286,13 @@
     });
 
     els.dismissInstallBtn.addEventListener("click", () => {
+      state.forceShowInstallGuide = false;
       localStorage.setItem(INSTALL_DISMISSED_KEY, "1");
       els.installCard.classList.add("hidden");
     });
 
     els.showInstallBtn.addEventListener("click", () => {
+      state.forceShowInstallGuide = true;
       localStorage.removeItem(INSTALL_DISMISSED_KEY);
       els.installCard.classList.remove("hidden");
       els.installCard.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1288,6 +1302,11 @@
     els.closeSettingsBtn.addEventListener("click", applyAndCloseSettings);
     els.settingsModal.addEventListener("click", (e) => {
       if (e.target === els.settingsModal) applyAndCloseSettings();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !els.settingsModal.classList.contains("hidden")) {
+        applyAndCloseSettings();
+      }
     });
 
     els.settingOkPlan.addEventListener("change", () => {

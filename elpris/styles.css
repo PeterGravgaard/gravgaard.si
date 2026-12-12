@@ -1165,3 +1165,132 @@ button {
 .info-box p {
   margin: 0;
 }
+
+/* Mobil-rækkefølge og layout-wrapper */
+.dashboard-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dashboard-col-main,
+.dashboard-col-side {
+  display: contents;
+}
+
+.chart-card { order: 1; }
+.hero-card { order: 2; }
+.appliances-section { order: 3; }
+.hour-list-section { order: 4; }
+
+/* Centreret macOS/tablet-dialog til Indstillinger */
+@media (min-width: 720px) {
+  .modal-backdrop {
+    align-items: center;
+    padding: 24px;
+  }
+
+  .modal-sheet {
+    max-width: 520px;
+    max-height: 84vh;
+    border-radius: 22px;
+    padding: 20px 22px 22px;
+  }
+
+  .sheet-handle {
+    display: none;
+  }
+}
+
+/* Mac / Desktop 2-kolonners dashboard */
+@media (min-width: 900px) {
+  .app-shell {
+    max-width: 1120px;
+    padding: 28px 32px 44px;
+    gap: 20px;
+  }
+
+  .topbar-title {
+    font-size: 1.5rem;
+  }
+
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(350px, 0.95fr);
+    gap: 22px;
+    align-items: start;
+  }
+
+  .dashboard-col-main,
+  .dashboard-col-side {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  .chart-card,
+  .hero-card,
+  .appliances-section,
+  .hour-list-section {
+    order: unset;
+  }
+
+  .appliance-primary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chart-bars {
+    height: 245px;
+    gap: 4px;
+  }
+
+  .chart-bar {
+    max-width: 28px;
+  }
+
+  .hour-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-height: 440px;
+  }
+
+  .hour-row:nth-child(odd) {
+    border-right: 1px solid var(--border);
+  }
+}
+
+/* Muse-hover på Mac / desktop */
+@media (hover: hover) {
+  .icon-btn:hover {
+    background: var(--surface-muted);
+  }
+
+  .appliance-card:hover {
+    border-color: var(--text-secondary);
+  }
+
+  .appliance-card.is-selected:hover {
+    border-color: var(--accent);
+  }
+
+  .program-pill:hover {
+    color: var(--text);
+    border-color: var(--text-secondary);
+  }
+
+  .program-pill.is-active:hover {
+    color: #FFFFFF;
+    border-color: var(--accent);
+  }
+
+  .day-tab:hover,
+  .seg-btn:hover {
+    color: var(--text);
+  }
+
+  .chart-bar-col:hover .chart-bar {
+    opacity: 1;
+    filter: brightness(1.06);
+  }
+}
