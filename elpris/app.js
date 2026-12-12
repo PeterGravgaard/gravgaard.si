@@ -868,7 +868,8 @@
       }
 
       const toggleSelectCard = () => {
-        if (state.selectedApplianceId === app.id) {
+        const selecting = state.selectedApplianceId !== app.id;
+        if (!selecting) {
           state.selectedApplianceId = null;
         } else {
           state.selectedApplianceId = app.id;
@@ -887,6 +888,9 @@
           }
         }
         renderAll();
+        if (selecting) {
+          els.chartWrap.closest(".chart-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
       };
 
       card.addEventListener("click", toggleSelectCard);

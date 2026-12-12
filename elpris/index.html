@@ -48,52 +48,7 @@
     <!-- Statusbanner ved offline eller cache -->
     <div class="status-banner hidden" id="status-banner" role="status" aria-live="polite"></div>
 
-    <!-- 1. Hero-kort: Lige nu -->
-    <section class="card hero-card" id="hero-card" aria-labelledby="hero-heading">
-      <div class="hero-top">
-        <span class="status-pill" id="hero-status-pill">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span id="hero-status-label">Henter…</span>
-        </span>
-        <span class="tariff-badge" id="hero-tariff-badge">—</span>
-      </div>
-
-      <h2 class="hero-verdict" id="hero-heading">Henter elpriser for Aalborg…</h2>
-
-      <div class="hero-price-row">
-        <div class="hero-price" id="hero-price">— kr.</div>
-        <div class="hero-unit">
-          <span>pr. kWh</span>
-          <span id="hero-hour-range" class="hero-hour-range">kl. —</span>
-        </div>
-      </div>
-
-      <p class="hero-note" id="hero-note">Tjekker priser for i dag og i morgen…</p>
-    </section>
-
-    <!-- 2. Hovedfokus: Hvornår skal du starte? -->
-    <section class="section" aria-labelledby="appliances-heading">
-      <div class="section-header">
-        <h2 class="section-title" id="appliances-heading">Hvornår skal du starte?</h2>
-        <div class="segmented" role="tablist" aria-label="Tidsvindue">
-          <button type="button" class="seg-btn is-active" id="mode-awake" role="tab" aria-selected="true" data-mode="awake">
-            Vågen tid
-          </button>
-          <button type="button" class="seg-btn" id="mode-all" role="tab" aria-selected="false" data-mode="all">
-            Inkl. nat
-          </button>
-        </div>
-      </div>
-      <p class="section-hint" id="mode-hint">Finder bedste tidspunkt mellem kl. 07 og 22.</p>
-
-      <!-- 2 store primære handlingskort -->
-      <div class="appliance-primary-grid" id="primary-appliances"></div>
-
-      <!-- 2 kompakte sekundære handlingskort -->
-      <div class="appliance-secondary-grid" id="secondary-appliances"></div>
-    </section>
-
-    <!-- 3. Priser time for time (interaktiv graf) -->
+    <!-- 1. Priser time for time (interaktiv graf øverst) -->
     <section class="section card chart-card" aria-labelledby="chart-heading">
       <div class="chart-header">
         <h2 class="section-title" id="chart-heading">Priser time for time</h2>
@@ -143,6 +98,51 @@
         <span class="legend-item"><span class="legend-dot window"></span>Valgt tidsrum</span>
         <span class="legend-item"><span class="legend-dot peak"></span>17–21 spidslast</span>
       </div>
+    </section>
+
+    <!-- 2. Hero-kort: Lige nu -->
+    <section class="card hero-card" id="hero-card" aria-labelledby="hero-heading">
+      <div class="hero-top">
+        <span class="status-pill" id="hero-status-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="hero-status-label">Henter…</span>
+        </span>
+        <span class="tariff-badge" id="hero-tariff-badge">—</span>
+      </div>
+
+      <h2 class="hero-verdict" id="hero-heading">Henter elpriser for Aalborg…</h2>
+
+      <div class="hero-price-row">
+        <div class="hero-price" id="hero-price">— kr.</div>
+        <div class="hero-unit">
+          <span>pr. kWh</span>
+          <span id="hero-hour-range" class="hero-hour-range">kl. —</span>
+        </div>
+      </div>
+
+      <p class="hero-note" id="hero-note">Tjekker priser for i dag og i morgen…</p>
+    </section>
+
+    <!-- 3. Hovedfokus: Hvornår skal du starte? -->
+    <section class="section" aria-labelledby="appliances-heading">
+      <div class="section-header">
+        <h2 class="section-title" id="appliances-heading">Hvornår skal du starte?</h2>
+        <div class="segmented" role="tablist" aria-label="Tidsvindue">
+          <button type="button" class="seg-btn is-active" id="mode-awake" role="tab" aria-selected="true" data-mode="awake">
+            Vågen tid
+          </button>
+          <button type="button" class="seg-btn" id="mode-all" role="tab" aria-selected="false" data-mode="all">
+            Inkl. nat
+          </button>
+        </div>
+      </div>
+      <p class="section-hint" id="mode-hint">Finder bedste tidspunkt mellem kl. 07 og 22.</p>
+
+      <!-- Primære handlingskort -->
+      <div class="appliance-primary-grid" id="primary-appliances"></div>
+
+      <!-- Sekundære handlingskort -->
+      <div class="appliance-secondary-grid" id="secondary-appliances"></div>
     </section>
 
     <!-- 4. Udfoldelig time-oversigt -->

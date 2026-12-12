@@ -1,4 +1,4 @@
-const CACHE_NAME = "gravgaard-elpris-v6";
+const CACHE_NAME = "gravgaard-elpris-v7";
 
 const APP_SHELL = [
   "./",
