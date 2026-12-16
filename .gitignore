@@ -1,0 +1,3 @@
+# Ukrypterede aviser må aldrig komme i det offentlige repo
+*.pdf
+*.PDF
