@@ -557,6 +557,129 @@
         min-height: 400px;
       }
     }
+
+    /* ================= 2D FURNITURE PLANNER PANEL ================= */
+    #planner-panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    #planner-panel.open {
+      display: block;
+    }
+    .app.mode-satellite #planner-panel {
+      display: none !important;
+    }
+    .planner-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px 9px;
+      margin-bottom: 9px;
+    }
+    .planner-row:last-child {
+      margin-bottom: 0;
+    }
+    .planner-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .p-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0f172a;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+    }
+    .p-btn:hover {
+      background: #e2e8f0;
+      border-color: #64748b;
+    }
+    .p-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .p-btn.primary:hover {
+      background: #115e59;
+    }
+    .p-btn.danger {
+      color: #b91c1c;
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+    .p-btn.danger:hover {
+      background: #fee2e2;
+      border-color: #ef4444;
+    }
+    .p-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .p-input {
+      font-family: inherit;
+      font-size: 12px;
+      color: #0f172a;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 8px;
+      width: 72px;
+    }
+    .p-input.name {
+      width: 130px;
+    }
+    .planner-divider {
+      height: 1px;
+      background: #e2e8f0;
+      margin: 8px 0;
+    }
+    .planner-selection {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 7px;
+      padding: 7px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      font-size: 12px;
+      color: #134e4a;
+    }
+    .planner-selection-meta strong {
+      color: #0f172a;
+    }
+    .custom-item-g {
+      cursor: move;
+    }
+    .custom-item-g.selected .ci-sel-box {
+      stroke: #0891b2;
+      stroke-width: 2.5;
+      stroke-dasharray: 6, 3;
+      fill: none;
+    }
+    #toggle-planner-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
   </style>
 </head>
 <body>
@@ -566,11 +689,12 @@
         <button type="button" class="view-btn active" data-mode="plan" role="tab" aria-selected="true">📐 Plantegning</button>
         <button type="button" class="view-btn" data-mode="satellite" role="tab" aria-selected="false">🛰️ Satellitfoto &amp; udendørs</button>
         <button type="button" class="view-btn" data-mode="split" role="tab" aria-selected="false">◫ Delt visning</button>
-        <a class="view-btn" href="plantegning_3d_seest_bakke_93.html" style="text-decoration:none;" title="Åbn interaktiv 3D-model">🧊 3D-model</a>
+        <a class="view-btn" id="link-3d-btn" href="plantegning_3d_seest_bakke_93.html" style="text-decoration:none;" title="Åbn interaktiv 3D-model">🧊 3D-model</a>
       </div>
 
       <div class="layer-group" aria-label="Vis eller skjul lag">
         <span class="toolbar-title">Lag:</span>
+        <button type="button" class="p-btn" id="toggle-planner-btn" aria-expanded="false">➕ Indsæt inventar</button>
         <label class="toggle active"><input type="checkbox" data-layer="layer-dimensions" checked /> Mål &amp; arealer</label>
         <label class="toggle active"><input type="checkbox" data-layer="layer-technical" checked /> El (400V), varme &amp; stålbjælker</label>
         <label class="toggle active"><input type="checkbox" data-layer="layer-tiles" checked /> Gulvflisezoner</label>
@@ -579,6 +703,53 @@
         <label class="toggle"><input type="checkbox" data-layer="layer-cameras" /> Kameravinkler (foto 1–7)</label>
       </div>
     </div>
+
+    <!-- ================= 2D FURNITURE PLANNER PANEL ================= -->
+    <section id="planner-panel" aria-label="Indsæt nyt inventar på plantegningen">
+      <div class="planner-row">
+        <span class="planner-label">Indsæt (målfast):</span>
+        <button type="button" class="p-btn" data-add-item="bed140">🛏️ Seng 140×200</button>
+        <button type="button" class="p-btn" data-add-item="bed90">🛏️ Seng 90×200</button>
+        <button type="button" class="p-btn" data-add-item="wall150">🧱 Skillevæg 1,50 m</button>
+        <button type="button" class="p-btn" data-add-item="walldoor150">🚪 Væg m. dør 1,50 m</button>
+        <button type="button" class="p-btn" data-add-item="bench200">🔧 Arbejdsbord 200×70</button>
+        <button type="button" class="p-btn" data-add-item="sofa210">🛋️ Sofa 210×90</button>
+        <button type="button" class="p-btn" data-add-item="table160">🪑 Bord 160×80</button>
+        <button type="button" class="p-btn" data-add-item="cabinet120">🗄️ Skab/Reol 120×50</button>
+        <button type="button" class="p-btn" data-add-item="bar220">🍺 Bar 220×60</button>
+        <button type="button" class="p-btn" data-add-item="fridge60">🧊 Køleskab 60×60</button>
+        <button type="button" class="p-btn" data-add-item="mc210">🏍️ Motorcykel 210×80</button>
+      </div>
+
+      <div class="planner-row">
+        <span class="planner-label">Sovekabine 140×200:</span>
+        <button type="button" class="p-btn primary" id="preset-bed-a">🛏️ Forslag A (Rum 1 niche v. WC)</button>
+        <button type="button" class="p-btn primary" id="preset-bed-b">🛏️ Forslag B (Rum 2 hjørne)</button>
+        <span class="planner-label" style="margin-left:10px;">Eget mål:</span>
+        <input type="text" class="p-input name" id="custom-name" placeholder="Navn (fx Reol)" />
+        <input type="number" class="p-input" id="custom-w" min="10" max="700" value="120" title="Bredde i cm" />
+        <span style="font-size:11.5px;color:var(--muted);">×</span>
+        <input type="number" class="p-input" id="custom-h" min="10" max="700" value="60" title="Dybde i cm" />
+        <span style="font-size:11.5px;color:var(--muted);">cm</span>
+        <button type="button" class="p-btn" id="custom-add-btn">Tilføj</button>
+      </div>
+
+      <div class="planner-divider"></div>
+
+      <div class="planner-selection">
+        <div class="planner-selection-meta" id="planner-sel-info">
+          <strong>Intet valgt</strong> · Klik på et indsat møbel for at flytte, rotere (<code>R</code>) eller slette (<code>Delete</code>). Alt gemmes automatisk &amp; sendes med til 3D-modellen.
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+          <label class="toggle active" style="padding:4px 8px;font-size:11.5px;"><input type="checkbox" id="planner-snap" checked /> Magnetisk gitter (5 cm)</label>
+          <button type="button" class="p-btn" id="p-rot90" disabled>↻ 90°</button>
+          <button type="button" class="p-btn" id="p-rot15" disabled>↻ 15°</button>
+          <button type="button" class="p-btn" id="p-dup" disabled>Duplikér</button>
+          <button type="button" class="p-btn danger" id="p-del" disabled>Slet</button>
+          <button type="button" class="p-btn danger" id="p-clear">Ryd nyt inventar</button>
+        </div>
+      </div>
+    </section>
 
     <div class="workspace">
     <div class="canvas-wrap">
@@ -988,6 +1159,9 @@
             </g>
           </g>
 
+          <!-- 9. CUSTOM USER-INSERTED FURNITURE LAYER -->
+          <g id="layer-custom-items"></g>
+
           <!-- 10. SCALE BAR -->
           <g transform="translate(0, 855)">
             <text x="0" y="-2" font-size="9.5" font-weight="700" fill="#334155">MÅLESTOK (1 m = 100 px)</text>
@@ -1154,6 +1328,9 @@
                 <path d="M 455 6 L 734 6 L 734 218 L 682 218 L 682 58 L 455 58 Z" fill="#818cf8" fill-opacity="0.72" stroke="#312e81" stroke-width="5" stroke-dasharray="14,8"/>
                 <rect x="492" y="688" width="84" height="54" rx="14" fill="#60a5fa" stroke="#1e3a8a" stroke-width="4"/>
               </g>
+
+              <!-- Synced custom user-inserted furniture -->
+              <g id="ov-custom-items"></g>
 
               <!-- Steel beams & column -->
               <line x1="215" y1="0" x2="215" y2="750" stroke="#475569" stroke-width="5" stroke-dasharray="18,12"/>
@@ -1757,6 +1934,378 @@
       var initialHash = (window.location.hash || '').replace('#', '');
       if (initialHash === 'satellite' || initialHash === 'split') {
         setMode(initialHash, false);
+      }
+
+      /* ================= 2D FURNITURE PLANNER & SYNC ================= */
+      var STORAGE_KEY = 'seest_bakke_93_custom_items_v1';
+      var SVG_NS = 'http://www.w3.org/2000/svg';
+      var fpSvg = document.querySelector('.canvas-wrap svg');
+      var customLayer = document.getElementById('layer-custom-items');
+      var ovCustomLayer = document.getElementById('ov-custom-items');
+      var plannerPanel = document.getElementById('planner-panel');
+      var togglePlannerBtn = document.getElementById('toggle-planner-btn');
+      var snapChk = document.getElementById('planner-snap');
+      var selInfoEl = document.getElementById('planner-sel-info');
+      var rot90Btn = document.getElementById('p-rot90');
+      var rot15Btn = document.getElementById('p-rot15');
+      var dupBtn = document.getElementById('p-dup');
+      var delBtn = document.getElementById('p-del');
+      var clearBtn = document.getElementById('p-clear');
+      var link3dBtn = document.getElementById('link-3d-btn');
+
+      var CATALOG = {
+        bed140:      { label: 'Seng 140×200',       w: 1.40, h: 2.00, fill: '#dbeafe', stroke: '#1d4ed8' },
+        bed90:       { label: 'Seng 90×200',        w: 0.90, h: 2.00, fill: '#e0f2fe', stroke: '#0369a1' },
+        wall150:     { label: 'Skillevæg',          w: 1.50, h: 0.10, fill: '#334155', stroke: '#0f172a' },
+        walldoor150: { label: 'Væg m. dør',         w: 1.50, h: 0.10, fill: '#334155', stroke: '#0f172a' },
+        bench200:    { label: 'Arbejdsbord',        w: 2.00, h: 0.70, fill: '#fde68a', stroke: '#b45309' },
+        sofa210:     { label: 'Sofa',               w: 2.10, h: 0.90, fill: '#d1fae5', stroke: '#047857' },
+        table160:    { label: 'Bord',               w: 1.60, h: 0.80, fill: '#fed7aa', stroke: '#c2410c' },
+        cabinet120:  { label: 'Skab / Reol',        w: 1.20, h: 0.50, fill: '#e2e8f0', stroke: '#475569' },
+        bar220:      { label: 'Bar',                w: 2.20, h: 0.60, fill: '#fdba74', stroke: '#9a3412' },
+        fridge60:    { label: 'Køleskab',           w: 0.60, h: 0.60, fill: '#f1f5f9', stroke: '#334155' },
+        mc210:       { label: 'Motorcykel',         w: 2.10, h: 0.80, fill: '#fecaca', stroke: '#991b1b' }
+      };
+
+      var customItems = [];
+      var selectedId = null;
+
+      function loadItems() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) { customItems = parsed; }
+          }
+        } catch (e) {}
+      }
+
+      function encodeForUrl(arr) {
+        try {
+          return encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(arr)))));
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function saveAndSync() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(customItems));
+        } catch (e) {}
+        if (link3dBtn) {
+          if (customItems.length > 0) {
+            link3dBtn.href = 'plantegning_3d_seest_bakke_93.html?custom=' + encodeForUrl(customItems);
+          } else {
+            link3dBtn.href = 'plantegning_3d_seest_bakke_93.html';
+          }
+        }
+        renderCustomItems();
+      }
+
+      function svgEl(tag, attrs) {
+        var el = document.createElementNS(SVG_NS, tag);
+        for (var k in attrs) {
+          if (attrs.hasOwnProperty(k)) { el.setAttribute(k, attrs[k]); }
+        }
+        return el;
+      }
+
+      function drawItemShapes(g, item, isOverlay) {
+        var W = item.w * 100;
+        var H = item.h * 100;
+        var def = CATALOG[item.type] || { fill: '#e0e7ff', stroke: '#3730a3' };
+        var sw = isOverlay ? 5 : 1.6;
+
+        if (item.type === 'bed140' || item.type === 'bed90') {
+          g.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, rx: 4, fill: def.fill, stroke: def.stroke, 'stroke-width': sw }));
+          // Headboard
+          g.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: 10, rx: 2, fill: '#475569' }));
+          // Pillows
+          if (item.type === 'bed140') {
+            g.appendChild(svgEl('rect', { x: 10, y: 16, width: (W - 28) / 2, height: 34, rx: 6, fill: '#ffffff', stroke: '#60a5fa', 'stroke-width': isOverlay ? 3 : 1.1 }));
+            g.appendChild(svgEl('rect', { x: 18 + (W - 28) / 2, y: 16, width: (W - 28) / 2, height: 34, rx: 6, fill: '#ffffff', stroke: '#60a5fa', 'stroke-width': isOverlay ? 3 : 1.1 }));
+          } else {
+            g.appendChild(svgEl('rect', { x: 10, y: 16, width: W - 20, height: 34, rx: 6, fill: '#ffffff', stroke: '#60a5fa', 'stroke-width': isOverlay ? 3 : 1.1 }));
+          }
+          // Folded duvet line
+          g.appendChild(svgEl('rect', { x: 4, y: 66, width: W - 8, height: H - 70, rx: 4, fill: '#93c5fd', 'fill-opacity': 0.55, stroke: '#3b82f6', 'stroke-width': isOverlay ? 2.5 : 1 }));
+          g.appendChild(svgEl('path', { d: 'M 4 84 Q ' + (W / 2) + ' 76 ' + (W - 4) + ' 84', fill: 'none', stroke: '#1d4ed8', 'stroke-width': isOverlay ? 2.5 : 1 }));
+        } else if (item.type === 'walldoor150') {
+          var dw = Math.min(75, W * 0.56);
+          var leftW = Math.max(12, (W - dw) / 2);
+          g.appendChild(svgEl('rect', { x: 0, y: 0, width: leftW, height: H, fill: def.fill, stroke: def.stroke, 'stroke-width': isOverlay ? 3 : 1 }));
+          g.appendChild(svgEl('rect', { x: leftW + dw, y: 0, width: W - leftW - dw, height: H, fill: def.fill, stroke: def.stroke, 'stroke-width': isOverlay ? 3 : 1 }));
+          g.appendChild(svgEl('rect', { x: leftW, y: 0, width: dw, height: H, fill: '#ffffff', 'fill-opacity': 0.85 }));
+          g.appendChild(svgEl('line', { x1: leftW, y1: H, x2: leftW, y2: H + dw * 0.85, stroke: '#0f172a', 'stroke-width': isOverlay ? 5 : 2 }));
+          g.appendChild(svgEl('path', { d: 'M ' + (leftW + dw) + ' ' + H + ' A ' + (dw * 0.85) + ' ' + (dw * 0.85) + ' 0 0 1 ' + leftW + ' ' + (H + dw * 0.85), fill: 'none', stroke: '#475569', 'stroke-width': isOverlay ? 3 : 1, 'stroke-dasharray': '4,3' }));
+        } else if (item.type === 'wall150') {
+          g.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: def.fill, stroke: def.stroke, 'stroke-width': isOverlay ? 3 : 1 }));
+        } else if (item.type === 'sofa210') {
+          g.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, rx: 6, fill: def.fill, stroke: def.stroke, 'stroke-width': sw }));
+          g.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: 18, rx: 4, fill: '#6ee7b7', stroke: def.stroke, 'stroke-width': 1 }));
+          g.appendChild(svgEl('rect', { x: 0, y: 0, width: 14, height: H, rx: 4, fill: '#6ee7b7', stroke: def.stroke, 'stroke-width': 1 }));
+          g.appendChild(svgEl('rect', { x: W - 14, y: 0, width: 14, height: H, rx: 4, fill: '#6ee7b7', stroke: def.stroke, 'stroke-width': 1 }));
+        } else if (item.type === 'mc210') {
+          g.appendChild(svgEl('rect', { x: 0, y: H * 0.24, width: W, height: H * 0.52, rx: 14, fill: def.fill, stroke: def.stroke, 'stroke-width': sw }));
+          g.appendChild(svgEl('rect', { x: 10, y: H * 0.40, width: 42, height: H * 0.20, rx: 4, fill: '#1f2937' }));
+          g.appendChild(svgEl('rect', { x: W - 52, y: H * 0.40, width: 42, height: H * 0.20, rx: 4, fill: '#1f2937' }));
+          g.appendChild(svgEl('line', { x1: W - 46, y1: 6, x2: W - 46, y2: H - 6, stroke: '#1f2937', 'stroke-width': isOverlay ? 6 : 3 }));
+        } else {
+          g.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, rx: 3, fill: def.fill, stroke: def.stroke, 'stroke-width': sw }));
+        }
+
+        if (!isOverlay && H >= 34 && W >= 48) {
+          var txt = svgEl('text', {
+            x: W / 2,
+            y: (item.type === 'bed140' || item.type === 'bed90') ? H * 0.62 : H / 2 + 3.5,
+            'font-size': Math.max(8, Math.min(11, Math.min(W, H) * 0.14)).toFixed(1),
+            'font-weight': '700',
+            fill: '#0f172a',
+            'text-anchor': 'middle',
+            'pointer-events': 'none'
+          });
+          txt.textContent = item.label;
+          g.appendChild(txt);
+          if (H >= 56 && W >= 72) {
+            var sub = svgEl('text', {
+              x: W / 2,
+              y: (item.type === 'bed140' || item.type === 'bed90') ? H * 0.62 + 13 : H / 2 + 15,
+              'font-size': '8.2',
+              fill: '#334155',
+              'text-anchor': 'middle',
+              'pointer-events': 'none'
+            });
+            sub.textContent = Math.round(item.w * 100) + '×' + Math.round(item.h * 100) + ' cm';
+            g.appendChild(sub);
+          }
+        }
+      }
+
+      function updateSelUI() {
+        var item = customItems.find(function (it) { return it.id === selectedId; });
+        var has = !!item;
+        rot90Btn.disabled = !has;
+        rot15Btn.disabled = !has;
+        dupBtn.disabled = !has;
+        delBtn.disabled = !has;
+        if (item) {
+          selInfoEl.innerHTML = '<strong>' + item.label + '</strong> · ' + item.w.toFixed(2).replace('.', ',') + ' × ' + item.h.toFixed(2).replace('.', ',') + ' m · Pos: (' + item.x.toFixed(2).replace('.', ',') + ', ' + item.y.toFixed(2).replace('.', ',') + ' m) · Rot: ' + item.rot + '°';
+        } else {
+          selInfoEl.innerHTML = '<strong>Intet valgt</strong> (' + customItems.length + ' indsat) · Klik på et indsat møbel for at flytte, rotere (<code>R</code>) eller slette (<code>Delete</code>). Alt sendes automatisk med til 3D-modellen.';
+        }
+      }
+
+      function renderCustomItems() {
+        if (!customLayer) { return; }
+        customLayer.innerHTML = '';
+        if (ovCustomLayer) { ovCustomLayer.innerHTML = ''; }
+
+        customItems.forEach(function (item) {
+          var cx = item.x * 100 + (item.w * 100) / 2;
+          var cy = item.y * 100 + (item.h * 100) / 2;
+          var transformStr = 'translate(' + (item.x * 100).toFixed(1) + ',' + (item.y * 100).toFixed(1) + ') rotate(' + item.rot + ' ' + (item.w * 50).toFixed(1) + ' ' + (item.h * 50).toFixed(1) + ')';
+
+          var g = svgEl('g', {
+            'class': 'custom-item-g' + (item.id === selectedId ? ' selected' : ''),
+            'data-id': item.id,
+            transform: transformStr
+          });
+          drawItemShapes(g, item, false);
+          if (item.id === selectedId) {
+            g.appendChild(svgEl('rect', {
+              'class': 'ci-sel-box',
+              x: -5, y: -5,
+              width: item.w * 100 + 10,
+              height: item.h * 100 + 10,
+              rx: 4
+            }));
+          }
+          customLayer.appendChild(g);
+
+          if (ovCustomLayer) {
+            var og = svgEl('g', { transform: transformStr });
+            drawItemShapes(og, item, true);
+            ovCustomLayer.appendChild(og);
+          }
+        });
+        updateSelUI();
+      }
+
+      function addItem(type, overrides) {
+        var def = CATALOG[type] || { label: 'Møbel', w: 1.20, h: 0.60 };
+        var id = 'ci_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        var item = {
+          id: id,
+          type: type,
+          label: (overrides && overrides.label) || def.label,
+          w: (overrides && overrides.w) || def.w,
+          h: (overrides && overrides.h) || def.h,
+          x: (overrides && overrides.x !== undefined) ? overrides.x : 4.20,
+          y: (overrides && overrides.y !== undefined) ? overrides.y : 2.60,
+          rot: (overrides && overrides.rot !== undefined) ? overrides.rot : 0
+        };
+        customItems.push(item);
+        selectedId = id;
+        saveAndSync();
+        return item;
+      }
+
+      function setPlannerOpen(open) {
+        plannerPanel.classList.toggle('open', open);
+        togglePlannerBtn.classList.toggle('active', open);
+        togglePlannerBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+
+      togglePlannerBtn.addEventListener('click', function () {
+        setPlannerOpen(!plannerPanel.classList.contains('open'));
+      });
+
+      document.querySelectorAll('[data-add-item]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var t = btn.getAttribute('data-add-item');
+          addItem(t, { x: 4.50, y: 2.80 });
+        });
+      });
+
+      document.getElementById('custom-add-btn').addEventListener('click', function () {
+        var nm = (document.getElementById('custom-name').value || '').trim() || 'Eget emne';
+        var wCm = Math.max(10, Math.min(700, parseFloat(document.getElementById('custom-w').value) || 120));
+        var hCm = Math.max(10, Math.min(700, parseFloat(document.getElementById('custom-h').value) || 60));
+        addItem('custom', { label: nm, w: wCm / 100, h: hCm / 100, x: 4.30, y: 2.80 });
+      });
+
+      // 1-click 140x200 sleeping cabin presets
+      document.getElementById('preset-bed-a').addEventListener('click', function () {
+        customItems = customItems.filter(function (it) { return !it.preset; });
+        customItems.push(
+          { id: 'pa_bed', preset: 'A', type: 'bed140', label: 'Seng 140×200', x: 2.175, y: 0.04, w: 1.40, h: 2.00, rot: 0 },
+          { id: 'pa_ext', preset: 'A', type: 'wall150', label: 'Vægforlæng.', x: 2.05, y: 1.85, w: 0.10, h: 0.25, rot: 0 },
+          { id: 'pa_front', preset: 'A', type: 'walldoor150', label: 'Frontvæg m. dør', x: 2.15, y: 2.10, w: 1.45, h: 0.10, rot: 0 }
+        );
+        selectedId = 'pa_bed';
+        saveAndSync();
+      });
+
+      document.getElementById('preset-bed-b').addEventListener('click', function () {
+        customItems = customItems.filter(function (it) { return !it.preset; });
+        customItems.push(
+          { id: 'pb_bed', preset: 'B', type: 'bed140', label: 'Seng 140×200', x: 3.80, y: 0.04, w: 1.40, h: 2.00, rot: 0 },
+          { id: 'pb_side', preset: 'B', type: 'wall150', label: 'Let skillevæg', x: 4.25, y: 1.00, w: 2.10, h: 0.10, rot: 90 },
+          { id: 'pb_front', preset: 'B', type: 'walldoor150', label: 'Frontvæg m. dør', x: 3.75, y: 2.10, w: 1.60, h: 0.10, rot: 0 }
+        );
+        selectedId = 'pb_bed';
+        saveAndSync();
+      });
+
+      // Selection action buttons
+      function rotateSelected(deg) {
+        var it = customItems.find(function (x) { return x.id === selectedId; });
+        if (!it) { return; }
+        it.rot = (it.rot + deg) % 360;
+        saveAndSync();
+      }
+      rot90Btn.addEventListener('click', function () { rotateSelected(90); });
+      rot15Btn.addEventListener('click', function () { rotateSelected(15); });
+      dupBtn.addEventListener('click', function () {
+        var it = customItems.find(function (x) { return x.id === selectedId; });
+        if (!it) { return; }
+        addItem(it.type, { label: it.label, w: it.w, h: it.h, x: it.x + 0.25, y: it.y + 0.25, rot: it.rot });
+      });
+      delBtn.addEventListener('click', function () {
+        if (!selectedId) { return; }
+        customItems = customItems.filter(function (x) { return x.id !== selectedId; });
+        selectedId = null;
+        saveAndSync();
+      });
+      clearBtn.addEventListener('click', function () {
+        customItems = [];
+        selectedId = null;
+        saveAndSync();
+      });
+
+      // Keyboard shortcuts (R = rotate 90°, Delete/Backspace = delete)
+      document.addEventListener('keydown', function (e) {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') { return; }
+        if (!selectedId) { return; }
+        if (e.key === 'r' || e.key === 'R') {
+          rotateSelected(90);
+        } else if (e.key === 'Delete' || e.key === 'Backspace') {
+          e.preventDefault();
+          customItems = customItems.filter(function (x) { return x.id !== selectedId; });
+          selectedId = null;
+          saveAndSync();
+        }
+      });
+
+      // Drag and drop on SVG using getScreenCTM().inverse()
+      var dragItem = null;
+      var dragOffsetX = 0;
+      var dragOffsetY = 0;
+
+      function clientToFloorplanM(clientX, clientY) {
+        var pt = fpSvg.createSVGPoint();
+        pt.x = clientX;
+        pt.y = clientY;
+        var rootG = document.getElementById('floorplan-root');
+        var loc = pt.matrixTransform(rootG.getScreenCTM().inverse());
+        return { x: loc.x / 100, y: loc.y / 100 };
+      }
+
+      if (customLayer && fpSvg) {
+        customLayer.addEventListener('pointerdown', function (e) {
+          var g = e.target.closest('.custom-item-g');
+          if (!g) { return; }
+          e.stopPropagation();
+          var id = g.getAttribute('data-id');
+          var item = customItems.find(function (x) { return x.id === id; });
+          if (!item) { return; }
+          selectedId = id;
+          dragItem = item;
+          var m = clientToFloorplanM(e.clientX, e.clientY);
+          dragOffsetX = m.x - item.x;
+          dragOffsetY = m.y - item.y;
+          renderCustomItems();
+          if (fpSvg.setPointerCapture) {
+            try { fpSvg.setPointerCapture(e.pointerId); } catch (err) {}
+          }
+        });
+
+        fpSvg.addEventListener('pointerdown', function (e) {
+          if (!e.target.closest('.custom-item-g') && selectedId !== null) {
+            selectedId = null;
+            renderCustomItems();
+          }
+        });
+
+        fpSvg.addEventListener('pointermove', function (e) {
+          if (!dragItem) { return; }
+          var m = clientToFloorplanM(e.clientX, e.clientY);
+          var nx = m.x - dragOffsetX;
+          var ny = m.y - dragOffsetY;
+          if (snapChk && snapChk.checked) {
+            nx = Math.round(nx / 0.05) * 0.05;
+            ny = Math.round(ny / 0.05) * 0.05;
+          }
+          dragItem.x = Math.max(-0.2, Math.min(7.4, nx));
+          dragItem.y = Math.max(-0.2, Math.min(7.5, ny));
+          renderCustomItems();
+        });
+
+        function endItemDrag() {
+          if (dragItem) {
+            dragItem = null;
+            saveAndSync();
+          }
+        }
+        fpSvg.addEventListener('pointerup', endItemDrag);
+        fpSvg.addEventListener('pointercancel', endItemDrag);
+      }
+
+      loadItems();
+      saveAndSync();
+
+      if (initialHash === 'planner') {
+        setPlannerOpen(true);
       }
     })();
   </script>

@@ -7,7 +7,7 @@
   <title>3D-model — Seest Bakke 93, 6000 Kolding</title>
   <style>
     :root {
-      --panel-bg: rgba(15, 23, 42, 0.82);
+      --panel-bg: rgba(15, 23, 42, 0.84);
       --panel-border: rgba(148, 163, 184, 0.30);
       --text: #f8fafc;
       --muted: #cbd5e1;
@@ -21,7 +21,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #dbeafe;
+      background: #0f172a;
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
       color: var(--text);
     }
@@ -42,6 +42,38 @@
       height: 100% !important;
     }
 
+    /* Floating 3D room labels */
+    #labels-3d {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 12;
+      overflow: hidden;
+    }
+    .lbl-3d {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(15, 23, 42, 0.82);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      letter-spacing: 0.15px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(4px);
+    }
+    .lbl-3d.accent {
+      background: rgba(15, 118, 110, 0.92);
+      border-color: rgba(153, 246, 228, 0.75);
+    }
+    .lbl-3d.wc {
+      background: rgba(3, 105, 161, 0.90);
+      border-color: rgba(186, 230, 253, 0.7);
+    }
+
     /* Top-left Header Card */
     .hud-header {
       position: fixed;
@@ -54,8 +86,8 @@
       border: 1px solid var(--panel-border);
       border-radius: 12px;
       padding: 12px 16px;
-      max-width: 390px;
-      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.25);
+      max-width: 405px;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.32);
     }
     .hud-header-top {
       display: flex;
@@ -73,7 +105,7 @@
     }
     .hud-header p {
       margin: 0;
-      font-size: 11.8px;
+      font-size: 11.4px;
       color: var(--muted);
       line-height: 1.38;
     }
@@ -102,7 +134,7 @@
       top: 14px;
       right: 14px;
       z-index: 20;
-      width: 248px;
+      width: 262px;
       max-height: calc(100vh - 28px);
       overflow-y: auto;
       background: var(--panel-bg);
@@ -111,7 +143,7 @@
       border: 1px solid var(--panel-border);
       border-radius: 12px;
       padding: 12px 14px;
-      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.32);
     }
     .section-title {
       font-size: 10px;
@@ -151,13 +183,41 @@
       border-color: var(--accent-bright);
       color: #ffffff;
     }
+    .light-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      margin-bottom: 4px;
+    }
+    .light-btn {
+      font-family: inherit;
+      font-size: 11.8px;
+      font-weight: 600;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 7px;
+      padding: 6px 6px;
+      cursor: pointer;
+      transition: background 0.14s, border-color 0.14s;
+    }
+    .light-btn.active {
+      background: #f59e0b;
+      border-color: #fcd34d;
+      color: #0f172a;
+    }
+    .light-btn[data-light="night"].active {
+      background: #312e81;
+      border-color: #818cf8;
+      color: #e0e7ff;
+    }
     .chk-row {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 12px;
+      font-size: 11.9px;
       color: #e2e8f0;
-      padding: 4px 2px;
+      padding: 3.5px 2px;
       cursor: pointer;
       user-select: none;
     }
@@ -165,6 +225,10 @@
       accent-color: var(--accent-bright);
       margin: 0;
       cursor: pointer;
+    }
+    .chk-row.highlight {
+      color: #99f6e4;
+      font-weight: 600;
     }
     .empty-btn {
       width: 100%;
@@ -183,6 +247,19 @@
     .empty-btn:hover {
       background: rgba(255, 255, 255, 0.2);
     }
+    .custom-note {
+      margin-top: 6px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 10.8px;
+      background: rgba(8, 145, 178, 0.25);
+      border: 1px solid rgba(103, 232, 249, 0.45);
+      color: #cffafe;
+      display: none;
+    }
+    .custom-note.visible {
+      display: block;
+    }
 
     /* Bottom-left Legend & Compass Pill */
     .hud-footer {
@@ -200,9 +277,9 @@
       border: 1px solid var(--panel-border);
       border-radius: 10px;
       padding: 7px 12px;
-      font-size: 11.3px;
+      font-size: 11.2px;
       color: var(--muted);
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.2);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.24);
     }
     .hud-footer strong {
       color: #ffffff;
@@ -235,9 +312,7 @@
       padding: 32px;
       text-align: center;
     }
-    #webgl-error.visible {
-      display: flex;
-    }
+    #webgl-error.visible { display: flex; }
     #webgl-error div {
       max-width: 440px;
       background: #1e293b;
@@ -247,20 +322,21 @@
     }
     @media (max-width: 720px) {
       .hud-header { max-width: calc(100vw - 28px); }
-      .hud-controls { top: auto; bottom: 56px; right: 14px; width: 220px; max-height: 44vh; }
+      .hud-controls { top: auto; bottom: 56px; right: 14px; width: 228px; max-height: 46vh; }
       .hud-footer { display: none; }
     }
   </style>
 </head>
 <body>
   <div id="viewport" aria-label="Interaktiv 3D-model af værksted og klublokale"></div>
+  <div id="labels-3d" aria-hidden="true"></div>
 
   <div class="hud-header">
     <div class="hud-header-top">
       <h1>3D-model · Seest Bakke 93</h1>
       <a class="back-link" href="plantegning_seest_bakke_93.html">← 2D &amp; Satellit</a>
     </div>
-    <p>6000 Kolding · 2 rum + toilet (ca. 54,5 m² netto) · Træk for at rotere · Scroll for zoom · Højre-træk / Shift+træk for at panorere</p>
+    <p>6000 Kolding · 2 rum + toilet (ca. 54,5 m²) · Træk for rotation · Scroll for zoom · WASD/piletaster eller Shift+træk for panorering</p>
   </div>
 
   <aside class="hud-controls" aria-label="3D-kontroller">
@@ -268,22 +344,35 @@
     <div class="cam-grid">
       <button type="button" class="cam-btn active" data-cam="hero">Fugleperspektiv (SØ)</button>
       <button type="button" class="cam-btn" data-cam="nw">Indkørsel / Gård (NV)</button>
+      <button type="button" class="cam-btn" data-cam="bedA">🛏️ Sovekabine A (140×200)</button>
       <button type="button" class="cam-btn" data-cam="rum1">Inde i Rum 1 (Værksted)</button>
       <button type="button" class="cam-btn" data-cam="rum2">Inde i Rum 2 (Lyst rum)</button>
       <button type="button" class="cam-btn" data-cam="top">Topvisning</button>
     </div>
 
+    <div class="section-title">Belysning</div>
+    <div class="light-toggle">
+      <button type="button" class="light-btn active" data-light="day">☀️ Dagslys</button>
+      <button type="button" class="light-btn" data-light="night">🌙 Aftenlys</button>
+    </div>
+
+    <div class="section-title">Sovekabine 140×200 (forslag)</div>
+    <label class="chk-row highlight"><input type="checkbox" id="chk-bed-a" checked /> Forslag A · Rum 1 niche</label>
+    <label class="chk-row highlight"><input type="checkbox" id="chk-bed-b" /> Forslag B · Rum 2 hjørne</label>
+
     <div class="section-title">Visning</div>
     <label class="chk-row"><input type="checkbox" id="chk-cutaway" checked /> Lave ydervægge (cutaway)</label>
+    <label class="chk-row"><input type="checkbox" id="chk-labels" checked /> Rumlabels i 3D</label>
     <label class="chk-row"><input type="checkbox" id="chk-roof" /> Tag &amp; spær</label>
     <label class="chk-row"><input type="checkbox" id="chk-tech" checked /> Stålbjælker &amp; 400V</label>
     <label class="chk-row"><input type="checkbox" id="chk-env" checked /> Omgivelser (have/hegn)</label>
 
     <div class="section-title">Inventarlag</div>
-    <label class="chk-row"><input type="checkbox" id="chk-bar" checked /> Træbar (foto 1)</label>
-    <label class="chk-row"><input type="checkbox" id="chk-benches" checked /> Værkstedsborde (foto 2–3)</label>
+    <label class="chk-row"><input type="checkbox" id="chk-bar" checked /> Træbar &amp; ski (foto 1)</label>
+    <label class="chk-row"><input type="checkbox" id="chk-benches" checked /> Værkstedsborde &amp; MC</label>
     <label class="chk-row"><input type="checkbox" id="chk-lbench" /> L-arbejdsbord &amp; TV (foto 5)</label>
     <button type="button" class="empty-btn" id="btn-empty">Tøm lokale (kun bygning)</button>
+    <div id="custom-sync-note" class="custom-note"></div>
   </aside>
 
   <div class="hud-footer">
@@ -303,7 +392,6 @@
     </div>
   </div>
 
-  <!-- Local offline Three.js with CDN fallback -->
   <script src="three.min.js"></script>
   <script>
     if (typeof THREE === 'undefined') {
@@ -319,25 +407,23 @@
 
       /* ================= CONSTANTS & COORDINATE SYSTEM =================
        * True compass orientation matching Seest Bakke 93 satellite image:
-       *   X (0 .. 7.50 m): West (driveway, wide entrance, Dantherm) -> East (toilet, bar/TV)
+       *   X (0 .. 7.50 m): West (driveway, wide entrance, Dantherm) -> East (toilet, bed niche, bar/TV)
        *   Z (0 .. 7.40 m): North (courtyard, Rum 1) -> South (garden, Rum 2)
        *   Y (0 .. 2.55 m): Height up
        */
       var ROOM_W = 7.50;
       var ROOM_D = 7.40;
       var WALL_T = 0.24;
-      var PART_T = 0.15;
-      var OSB_T = 0.10;
       var H = 2.55;
-      var CENTER = new THREE.Vector3(ROOM_W / 2, 0.9, ROOM_D / 2);
+      var CENTER = new THREE.Vector3(ROOM_W / 2, 0.85, ROOM_D / 2);
 
       /* ================= SCENE, CAMERA, RENDERER ================= */
       var viewport = document.getElementById('viewport');
       var scene = new THREE.Scene();
-      scene.background = new THREE.Color(0xcde4fa);
-      scene.fog = new THREE.Fog(0xdcebfb, 24, 62);
+      scene.background = new THREE.Color(0xbfe0fa);
+      scene.fog = new THREE.Fog(0xdbeafe, 24, 65);
 
-      var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.08, 120);
+      var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.08, 130);
 
       var renderer;
       try {
@@ -355,23 +441,45 @@
       renderer.toneMappingExposure = 0.98;
       viewport.appendChild(renderer.domElement);
 
-      /* ================= LIGHTING ================= */
-      var hemiLight = new THREE.HemisphereLight(0xf0f7ff, 0x8d8373, 0.85);
+      /* ================= GRADIENT SKY DOME ================= */
+      function makeSkyTexture(topCol, midCol, botCol) {
+        var c = document.createElement('canvas');
+        c.width = 4; c.height = 256;
+        var ctx = c.getContext('2d');
+        var grad = ctx.createLinearGradient(0, 0, 0, 256);
+        grad.addColorStop(0.0, topCol);
+        grad.addColorStop(0.46, midCol);
+        grad.addColorStop(0.55, botCol);
+        grad.addColorStop(1.0, botCol);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 4, 256);
+        var t = new THREE.CanvasTexture(c);
+        t.encoding = THREE.sRGBEncoding;
+        return t;
+      }
+      var skyDayTex = makeSkyTexture('#5da1e8', '#c6e2fb', '#e8f1e6');
+      var skyNightTex = makeSkyTexture('#0b1120', '#1e2948', '#151c2e');
+      var skyMat = new THREE.MeshBasicMaterial({ map: skyDayTex, side: THREE.BackSide, fog: false });
+      var skyDome = new THREE.Mesh(new THREE.SphereGeometry(58, 24, 16), skyMat);
+      scene.add(skyDome);
+
+      /* ================= LIGHTING (DAY / NIGHT) ================= */
+      var hemiLight = new THREE.HemisphereLight(0xf0f7ff, 0x80796c, 0.85);
       hemiLight.position.set(3.75, 16, 3.75);
       scene.add(hemiLight);
 
-      var sunLight = new THREE.DirectionalLight(0xfff3d8, 1.35);
+      var sunLight = new THREE.DirectionalLight(0xfff1d2, 1.38);
       sunLight.position.set(11, 14, 13);
       sunLight.castShadow = true;
       sunLight.shadow.mapSize.width = 2048;
       sunLight.shadow.mapSize.height = 2048;
       sunLight.shadow.camera.near = 2;
       sunLight.shadow.camera.far = 42;
-      sunLight.shadow.camera.left = -14;
-      sunLight.shadow.camera.right = 14;
-      sunLight.shadow.camera.top = 14;
-      sunLight.shadow.camera.bottom = -14;
-      sunLight.shadow.bias = -0.0005;
+      sunLight.shadow.camera.left = -15;
+      sunLight.shadow.camera.right = 15;
+      sunLight.shadow.camera.top = 15;
+      sunLight.shadow.camera.bottom = -15;
+      sunLight.shadow.bias = -0.0004;
       sunLight.target.position.copy(CENTER);
       scene.add(sunLight);
       scene.add(sunLight.target);
@@ -380,35 +488,43 @@
       fillLight.position.set(-10, 8, -8);
       scene.add(fillLight);
 
-      /* Subtle interior warm bounce lights */
-      var lamp1 = new THREE.PointLight(0xfff7e6, 0.48, 8.5, 1.5);
+      var lamp1 = new THREE.PointLight(0xfff5db, 0.42, 9.0, 1.5);
       lamp1.position.set(3.4, 2.35, 1.8);
       scene.add(lamp1);
 
-      var lamp2 = new THREE.PointLight(0xfff4d9, 0.52, 9.0, 1.5);
+      var lamp2 = new THREE.PointLight(0xfff2cc, 0.46, 9.5, 1.5);
       lamp2.position.set(4.1, 2.35, 5.5);
       scene.add(lamp2);
+
+      var barGlow = new THREE.PointLight(0xffb74d, 0.0, 5.5, 1.6);
+      barGlow.position.set(6.0, 1.65, 5.20);
+      scene.add(barGlow);
+
+      var bedAGlow = new THREE.PointLight(0xffc971, 0.35, 3.8, 1.7);
+      bedAGlow.position.set(7.05, 1.38, 2.88);
+      scene.add(bedAGlow);
+
+      var bedBGlow = new THREE.PointLight(0xffc971, 0.35, 3.8, 1.7);
+      bedBGlow.position.set(7.05, 1.38, 4.50);
+      scene.add(bedBGlow);
 
       /* ================= PROCEDURAL CANVAS TEXTURES ================= */
       function makeTileTexture(baseColor, groutColor, altShade, repeatX, repeatY) {
         var c = document.createElement('canvas');
-        c.width = 256;
-        c.height = 256;
+        c.width = 256; c.height = 256;
         var ctx = c.getContext('2d');
         ctx.fillStyle = groutColor;
         ctx.fillRect(0, 0, 256, 256);
-        var cells = 2;
-        var step = 256 / cells;
-        for (var r = 0; r < cells; r++) {
-          for (var col = 0; col < cells; col++) {
+        var step = 128;
+        for (var r = 0; r < 2; r++) {
+          for (var col = 0; col < 2; col++) {
             ctx.fillStyle = ((r + col) % 2 === 0) ? baseColor : altShade;
             ctx.fillRect(col * step + 3, r * step + 3, step - 6, step - 6);
-            // subtle speckling
-            for (var i = 0; i < 45; i++) {
+            for (var i = 0; i < 40; i++) {
               ctx.fillStyle = 'rgba(255,255,255,0.035)';
-              ctx.fillRect(col * step + 4 + Math.random() * (step - 10), r * step + 4 + Math.random() * (step - 10), 4, 4);
-              ctx.fillStyle = 'rgba(0,0,0,0.04)';
-              ctx.fillRect(col * step + 4 + Math.random() * (step - 10), r * step + 4 + Math.random() * (step - 10), 3, 3);
+              ctx.fillRect(col * step + 5 + Math.random() * 116, r * step + 5 + Math.random() * 116, 4, 4);
+              ctx.fillStyle = 'rgba(0,0,0,0.045)';
+              ctx.fillRect(col * step + 5 + Math.random() * 116, r * step + 5 + Math.random() * 116, 3, 3);
             }
           }
         }
@@ -421,18 +537,17 @@
 
       function makeOSBTexture(repX, repY) {
         var c = document.createElement('canvas');
-        c.width = 256;
-        c.height = 256;
+        c.width = 256; c.height = 256;
         var ctx = c.getContext('2d');
         ctx.fillStyle = '#c9a36b';
         ctx.fillRect(0, 0, 256, 256);
         var colors = ['#b88d52', '#d2ae76', '#a87d45', '#d9ba85', '#be965d'];
-        for (var i = 0; i < 420; i++) {
+        for (var i = 0; i < 440; i++) {
           ctx.save();
           ctx.translate(Math.random() * 256, Math.random() * 256);
           ctx.rotate((Math.random() - 0.5) * 2.2);
           ctx.fillStyle = colors[i % colors.length];
-          ctx.fillRect(-10 - Math.random() * 14, -2 - Math.random() * 4, 20 + Math.random() * 20, 4 + Math.random() * 6);
+          ctx.fillRect(-12, -3, 22 + Math.random() * 18, 4 + Math.random() * 5);
           ctx.restore();
         }
         var tex = new THREE.CanvasTexture(c);
@@ -444,21 +559,17 @@
 
       function makePlywoodTexture(repX, repY) {
         var c = document.createElement('canvas');
-        c.width = 256;
-        c.height = 256;
+        c.width = 256; c.height = 256;
         var ctx = c.getContext('2d');
         ctx.fillStyle = '#dfb984';
         ctx.fillRect(0, 0, 256, 256);
-        for (var i = 0; i < 60; i++) {
+        for (var i = 0; i < 64; i++) {
           ctx.fillStyle = (i % 2 === 0) ? 'rgba(160,108,52,0.12)' : 'rgba(255,232,190,0.15)';
-          ctx.fillRect(0, i * 4.3, 256, 2 + Math.random() * 3);
+          ctx.fillRect(0, i * 4, 256, 2 + Math.random() * 2.5);
         }
-        // Subtle vertical board seams
         ctx.strokeStyle = 'rgba(110,72,32,0.22)';
         ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(128, 0); ctx.lineTo(128, 256);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(128, 0); ctx.lineTo(128, 256); ctx.stroke();
         var tex = new THREE.CanvasTexture(c);
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
         tex.repeat.set(repX, repY);
@@ -468,8 +579,7 @@
 
       function makePlankTexture(base, line, repX, repY) {
         var c = document.createElement('canvas');
-        c.width = 256;
-        c.height = 256;
+        c.width = 256; c.height = 256;
         var ctx = c.getContext('2d');
         ctx.fillStyle = base;
         ctx.fillRect(0, 0, 256, 256);
@@ -489,35 +599,30 @@
 
       function makeGrassTexture() {
         var c = document.createElement('canvas');
-        c.width = 256;
-        c.height = 256;
+        c.width = 256; c.height = 256;
         var ctx = c.getContext('2d');
-        ctx.fillStyle = '#6c9a55';
+        ctx.fillStyle = '#689652';
         ctx.fillRect(0, 0, 256, 256);
-        for (var i = 0; i < 1400; i++) {
-          ctx.fillStyle = (i % 3 === 0) ? '#5e8b47' : (i % 3 === 1 ? '#78a85e' : '#65944f');
+        for (var i = 0; i < 1600; i++) {
+          ctx.fillStyle = (i % 3 === 0) ? '#5a8644' : (i % 3 === 1 ? '#75a65b' : '#618f4b');
           ctx.fillRect(Math.random() * 256, Math.random() * 256, 3, 5);
         }
         var tex = new THREE.CanvasTexture(c);
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(14, 14);
+        tex.repeat.set(16, 16);
         tex.encoding = THREE.sRGBEncoding;
         return tex;
       }
 
       function makeHatchTexture() {
         var c = document.createElement('canvas');
-        c.width = 128;
-        c.height = 128;
+        c.width = 128; c.height = 128;
         var ctx = c.getContext('2d');
         ctx.clearRect(0, 0, 128, 128);
-        ctx.strokeStyle = 'rgba(217, 119, 6, 0.34)';
+        ctx.strokeStyle = 'rgba(217, 119, 6, 0.30)';
         ctx.lineWidth = 6;
         for (var i = -128; i < 256; i += 24) {
-          ctx.beginPath();
-          ctx.moveTo(i, 0);
-          ctx.lineTo(i + 128, 128);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + 128, 128); ctx.stroke();
         }
         var tex = new THREE.CanvasTexture(c);
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
@@ -526,38 +631,55 @@
         return tex;
       }
 
+      function makeClockTexture() {
+        var c = document.createElement('canvas');
+        c.width = 128; c.height = 128;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath(); ctx.arc(64, 64, 60, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4; ctx.stroke();
+        ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(64, 64); ctx.lineTo(64, 28); ctx.stroke();
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(64, 64); ctx.lineTo(92, 74); ctx.stroke();
+        var tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
       /* ================= MATERIALS ================= */
       var matDarkTile = function (rx, ry) {
-        return new THREE.MeshStandardMaterial({ map: makeTileTexture('#4a535e', '#2d333a', '#434c56', rx, ry), roughness: 0.62, metalness: 0.04 });
+        return new THREE.MeshStandardMaterial({ map: makeTileTexture('#4a535e', '#2c3238', '#434c56', rx, ry), roughness: 0.60, metalness: 0.05 });
       };
       var matLightTile = function (rx, ry) {
-        return new THREE.MeshStandardMaterial({ map: makeTileTexture('#d8d2c6', '#a8a092', '#cfc8bb', rx, ry), roughness: 0.58, metalness: 0.02 });
+        return new THREE.MeshStandardMaterial({ map: makeTileTexture('#d8d2c6', '#a8a092', '#cfc8bb', rx, ry), roughness: 0.56, metalness: 0.02 });
       };
       var matToiletFloor = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.55 });
       var matWallWhite = new THREE.MeshStandardMaterial({ color: 0xf1f3f5, roughness: 0.88 });
-      var matOuterBrick = new THREE.MeshStandardMaterial({ color: 0xd6cfc2, roughness: 0.92 });
+      var matOuterBrick = new THREE.MeshStandardMaterial({ color: 0xd5cec1, roughness: 0.92 });
       var matWallCap = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.8 });
+      var matBaseboard = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.72 });
       var matPlywood = new THREE.MeshStandardMaterial({ map: makePlywoodTexture(2.6, 1), roughness: 0.78 });
       var matOSB = new THREE.MeshStandardMaterial({ map: makeOSBTexture(1.4, 1.3), roughness: 0.85 });
       var matFrameWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 });
-      var matGlass = new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.34, roughness: 0.08, metalness: 0.05 });
+      var matGlass = new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.32, roughness: 0.08, metalness: 0.05 });
       var matWoodWarm = new THREE.MeshStandardMaterial({ map: makePlankTexture('#b98449', '#7f5528', 2, 1), roughness: 0.72 });
-      var matWoodTop = new THREE.MeshStandardMaterial({ color: 0xd9a05b, roughness: 0.55 });
-      var matSteelDark = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.65 });
+      var matWoodTop = new THREE.MeshStandardMaterial({ color: 0xd9a05b, roughness: 0.52 });
+      var matWoodOak = new THREE.MeshStandardMaterial({ color: 0xc2935c, roughness: 0.60 });
+      var matSteelDark = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.42, metalness: 0.68 });
       var matSteelWhite = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.48, metalness: 0.45 });
-      var matSteelBrush = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.32, metalness: 0.78 });
-      var matDantherm = new THREE.MeshStandardMaterial({ color: 0x70b8a2, roughness: 0.46, metalness: 0.25 });
+      var matSteelBrush = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.28, metalness: 0.82 });
+      var matDantherm = new THREE.MeshStandardMaterial({ color: 0x70b8a2, roughness: 0.44, metalness: 0.28 });
       var matBlueDrawer = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.45, metalness: 0.25 });
       var matConcrete = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.92 });
       var matFence = new THREE.MeshStandardMaterial({ map: makePlankTexture('#9a6d45', '#5d3e23', 4, 1), roughness: 0.88 });
       var matDriveway = new THREE.MeshStandardMaterial({ color: 0xb7b8b3, roughness: 0.95 });
       var matCourtyard = new THREE.MeshStandardMaterial({ map: makeTileTexture('#c2bdb4', '#8e887f', '#b8b3aa', 8, 5), roughness: 0.9 });
+      var matEmissiveWarm = new THREE.MeshStandardMaterial({ color: 0xfff8dc, emissive: 0xffd07a, emissiveIntensity: 0.35, roughness: 0.3 });
 
-      /* Helper to add a box from min/max coordinates */
       function addBox(parent, x0, x1, y0, y1, z0, z1, mat, castShadow, receiveShadow) {
         var w = x1 - x0, h = y1 - y0, d = z1 - z0;
-        var geom = new THREE.BoxGeometry(w, h, d);
-        var mesh = new THREE.Mesh(geom, mat);
+        var mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
         mesh.position.set(x0 + w / 2, y0 + h / 2, z0 + d / 2);
         mesh.castShadow = (castShadow !== false);
         mesh.receiveShadow = (receiveShadow !== false);
@@ -569,42 +691,31 @@
       var buildingGroup = new THREE.Group();
       scene.add(buildingGroup);
 
-      // Foundation concrete pad beneath outer walls
       addBox(buildingGroup, -WALL_T, ROOM_W + WALL_T, -0.14, -0.004, -WALL_T, ROOM_D + WALL_T, matConcrete, false, true);
 
       // Rum 1 floor (Z = 0 .. 3.60)
       addBox(buildingGroup, 0, 5.75, -0.004, 0.005, 0, 0.90, matLightTile(5.75 / 0.6, 0.90 / 0.6), false, true);
       addBox(buildingGroup, 0, 7.50, -0.004, 0.005, 0.90, 3.60, matDarkTile(7.50 / 0.6, 2.70 / 0.6), false, true);
-      // Toilet floor (NE corner X=5.75..7.50, Z=0..2.05)
+      // Toilet floor (NE corner)
       addBox(buildingGroup, 5.75, 7.50, -0.002, 0.008, 0, 2.05, matToiletFloor, false, true);
-      // Shower zone marking in toilet
       addBox(buildingGroup, 6.05, 7.35, 0.008, 0.012, 1.25, 1.95, new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.65, roughness: 0.4 }), false, true);
-      // Unphotographed west zone subtle floor hatch (Rum 1 west: X=0..2.05, Z=0..3.60)
-      var hatchMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(2.05, 3.60),
-        new THREE.MeshBasicMaterial({ map: makeHatchTexture(), transparent: true, depthWrite: false })
-      );
+      // Unphotographed west zone hatch
+      var hatchMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.05, 3.60), new THREE.MeshBasicMaterial({ map: makeHatchTexture(), transparent: true, depthWrite: false }));
       hatchMesh.rotation.x = -Math.PI / 2;
       hatchMesh.position.set(1.025, 0.014, 1.80);
       buildingGroup.add(hatchMesh);
 
       // Rum 2 floor (Z = 3.75 .. 7.40)
-      // Base light tiles across full Rum 2
       addBox(buildingGroup, 0, 7.50, -0.004, 0.004, 3.75, 7.40, matLightTile(7.50 / 0.6, 3.65 / 0.6), false, true);
-      // Dark tiles center/north rectangle (X=0.60..6.90, Z=3.75..6.15)
       addBox(buildingGroup, 0.60, 6.90, -0.002, 0.006, 3.75, 6.15, matDarkTile(6.30 / 0.6, 2.40 / 0.6), false, true);
-      // Threshold slab under partition door
       addBox(buildingGroup, 2.20, 3.10, -0.002, 0.006, 3.60, 3.75, matDarkTile(1.5, 0.25), false, true);
 
-      /* ================= OUTER WALLS WITH FULL & CUTAWAY PAIRS ================= */
-      function createWallSet() {
-        return { full: new THREE.Group(), low: new THREE.Group(), name: '' };
-      }
+      /* ================= OUTER WALLS (FULL & SMART CUTAWAY) ================= */
       var outerWalls = {
-        north: createWallSet(),
-        south: createWallSet(),
-        west: createWallSet(),
-        east: createWallSet()
+        north: { full: new THREE.Group(), low: new THREE.Group() },
+        south: { full: new THREE.Group(), low: new THREE.Group() },
+        west:  { full: new THREE.Group(), low: new THREE.Group() },
+        east:  { full: new THREE.Group(), low: new THREE.Group() }
       };
       ['north', 'south', 'west', 'east'].forEach(function (k) {
         buildingGroup.add(outerWalls[k].full);
@@ -612,30 +723,29 @@
       });
 
       var CUT_H = 0.42;
-
       function addCutawayWall(set, x0, x1, z0, z1) {
         addBox(set.low, x0, x1, 0, CUT_H, z0, z1, matOuterBrick, true, true);
         addBox(set.low, x0, x1, CUT_H, CUT_H + 0.035, z0, z1, matWallCap, false, true);
       }
 
-      // ---- NORTH WALL (Z = -WALL_T .. 0), Rum 1 + daylight opening X=2.05..2.95, y=1.00..2.00 ----
-      var nwMat = [matOuterBrick, matOuterBrick, matWallCap, matOuterBrick, matOSB, matOuterBrick]; // +Z inside OSB/plywood, -Z outside
+      // ---- NORTH WALL (Z = -0.24..0) ----
+      var nwMat = [matOuterBrick, matOuterBrick, matWallCap, matOuterBrick, matOSB, matOuterBrick];
       addBox(outerWalls.north.full, -WALL_T, 2.05, 0, H, -WALL_T, 0, nwMat);
       addBox(outerWalls.north.full, 2.95, ROOM_W + WALL_T, 0, H, -WALL_T, 0, nwMat);
       addBox(outerWalls.north.full, 2.05, 2.95, 0, 1.00, -WALL_T, 0, nwMat);
       addBox(outerWalls.north.full, 2.05, 2.95, 2.00, H, -WALL_T, 0, nwMat);
       addBox(outerWalls.north.full, -WALL_T, ROOM_W + WALL_T, H, H + 0.03, -WALL_T, 0, matWallCap, false, true);
-      // North daylight window frame + glass
+      addBox(outerWalls.north.full, 2.02, 2.98, 0.96, 1.01, -WALL_T - 0.02, 0.03, matFrameWhite); // sill
       addBox(outerWalls.north.full, 2.05, 2.95, 1.00, 1.06, -WALL_T + 0.03, -0.03, matFrameWhite);
       addBox(outerWalls.north.full, 2.05, 2.95, 1.94, 2.00, -WALL_T + 0.03, -0.03, matFrameWhite);
       addBox(outerWalls.north.full, 2.05, 2.11, 1.00, 2.00, -WALL_T + 0.03, -0.03, matFrameWhite);
       addBox(outerWalls.north.full, 2.89, 2.95, 1.00, 2.00, -WALL_T + 0.03, -0.03, matFrameWhite);
       addBox(outerWalls.north.full, 2.11, 2.89, 1.06, 1.94, -0.13, -0.11, matGlass, false, false);
-      // Cutaway low north wall
+      addBox(outerWalls.north.full, 0, ROOM_W, 0, 0.08, 0, 0.025, matBaseboard, false, true);
       addCutawayWall(outerWalls.north, -WALL_T, ROOM_W + WALL_T, -WALL_T, 0);
 
-      // ---- SOUTH WALL (Z = ROOM_D .. ROOM_D+WALL_T), Rum 2 + garden door X=1.85..2.85 + 3-panel window X=3.60..6.40 ----
-      var swMat = [matOuterBrick, matOuterBrick, matWallCap, matOuterBrick, matOuterBrick, matWallWhite]; // -Z inside white
+      // ---- SOUTH WALL (Z = 7.40..7.64) ----
+      var swMat = [matOuterBrick, matOuterBrick, matWallCap, matOuterBrick, matOuterBrick, matWallWhite];
       addBox(outerWalls.south.full, -WALL_T, 1.85, 0, H, ROOM_D, ROOM_D + WALL_T, swMat);
       addBox(outerWalls.south.full, 1.85, 2.85, 2.12, H, ROOM_D, ROOM_D + WALL_T, swMat);
       addBox(outerWalls.south.full, 2.85, 3.60, 0, H, ROOM_D, ROOM_D + WALL_T, swMat);
@@ -643,14 +753,16 @@
       addBox(outerWalls.south.full, 3.60, 6.40, 2.15, H, ROOM_D, ROOM_D + WALL_T, swMat);
       addBox(outerWalls.south.full, 6.40, ROOM_W + WALL_T, 0, H, ROOM_D, ROOM_D + WALL_T, swMat);
       addBox(outerWalls.south.full, -WALL_T, ROOM_W + WALL_T, H, H + 0.03, ROOM_D, ROOM_D + WALL_T, matWallCap, false, true);
-      // 3-panel window frame, mullions & glass
+      addBox(outerWalls.south.full, 3.56, 6.44, 1.01, 1.06, ROOM_D - 0.04, ROOM_D + WALL_T + 0.03, matFrameWhite); // sill
       addBox(outerWalls.south.full, 3.60, 6.40, 1.05, 1.11, ROOM_D + 0.03, ROOM_D + WALL_T - 0.03, matFrameWhite);
       addBox(outerWalls.south.full, 3.60, 6.40, 2.09, 2.15, ROOM_D + 0.03, ROOM_D + WALL_T - 0.03, matFrameWhite);
       [3.60, 4.53, 5.47, 6.34].forEach(function (wx) {
         addBox(outerWalls.south.full, wx, wx + 0.06, 1.05, 2.15, ROOM_D + 0.03, ROOM_D + WALL_T - 0.03, matFrameWhite);
       });
       addBox(outerWalls.south.full, 3.66, 6.34, 1.11, 2.09, ROOM_D + 0.11, ROOM_D + 0.13, matGlass, false, false);
-      // Garden door (hinged at X=1.85, opening slightly outward into garden)
+      addBox(outerWalls.south.full, 0, 1.85, 0, 0.08, ROOM_D - 0.025, ROOM_D, matBaseboard, false, true);
+      addBox(outerWalls.south.full, 2.85, ROOM_W, 0, 0.08, ROOM_D - 0.025, ROOM_D, matBaseboard, false, true);
+      // Garden door + handle
       var gDoorPivot = new THREE.Group();
       gDoorPivot.position.set(1.85, 0, ROOM_D + WALL_T);
       gDoorPivot.rotation.y = -0.32;
@@ -660,109 +772,102 @@
       addBox(gDoorPivot, 0.88, 0.98, 0.95, 2.10, -0.05, 0, matFrameWhite);
       addBox(gDoorPivot, 0, 0.98, 2.00, 2.10, -0.05, 0, matFrameWhite);
       addBox(gDoorPivot, 0.10, 0.88, 0.95, 2.00, -0.032, -0.018, matGlass, false, false);
+      addBox(gDoorPivot, 0.78, 0.90, 1.00, 1.03, -0.09, 0.04, matSteelBrush);
       outerWalls.south.full.add(gDoorPivot);
-      // Low cutaway south wall (leaving gap for garden door)
       addCutawayWall(outerWalls.south, -WALL_T, 1.85, ROOM_D, ROOM_D + WALL_T);
       addCutawayWall(outerWalls.south, 2.85, ROOM_W + WALL_T, ROOM_D, ROOM_D + WALL_T);
 
-      // ---- WEST WALL (X = -WALL_T .. 0), wide double workshop entrance Z=1.00..2.60 + Dantherm wall ----
-      var wwMat = [matWallWhite, matOuterBrick, matWallCap, matOuterBrick, matOuterBrick, matOuterBrick]; // +X inside
+      // ---- WEST WALL (X = -0.24..0) ----
+      var wwMat = [matWallWhite, matOuterBrick, matWallCap, matOuterBrick, matOuterBrick, matOuterBrick];
       addBox(outerWalls.west.full, -WALL_T, 0, 0, H, 0, 1.00, wwMat);
       addBox(outerWalls.west.full, -WALL_T, 0, 2.15, H, 1.00, 2.60, wwMat);
       addBox(outerWalls.west.full, -WALL_T, 0, 0, H, 2.60, ROOM_D, wwMat);
       addBox(outerWalls.west.full, -WALL_T, 0, H, H + 0.03, 0, ROOM_D, matWallCap, false, true);
-      // Double doors slightly swung outward to driveway
+      addBox(outerWalls.west.full, 0, 0.025, 0, 0.08, 2.60, ROOM_D, matBaseboard, false, true);
       var wDoorL = new THREE.Group();
-      wDoorL.position.set(-WALL_T, 0, 1.00);
-      wDoorL.rotation.y = 0.45;
+      wDoorL.position.set(-WALL_T, 0, 1.00); wDoorL.rotation.y = 0.45;
       addBox(wDoorL, -0.05, 0, 0.02, 2.12, 0, 0.78, matFrameWhite);
       addBox(wDoorL, -0.056, 0.006, 0.12, 1.05, 0.08, 0.70, matSteelDark);
       outerWalls.west.full.add(wDoorL);
       var wDoorR = new THREE.Group();
-      wDoorR.position.set(-WALL_T, 0, 2.60);
-      wDoorR.rotation.y = -0.35;
+      wDoorR.position.set(-WALL_T, 0, 2.60); wDoorR.rotation.y = -0.35;
       addBox(wDoorR, -0.05, 0, 0.02, 2.12, -0.78, 0, matFrameWhite);
       addBox(wDoorR, -0.056, 0.006, 0.12, 1.05, -0.70, -0.08, matSteelDark);
       outerWalls.west.full.add(wDoorR);
-      // Low cutaway west wall (leaving gap for wide entrance)
       addCutawayWall(outerWalls.west, -WALL_T, 0, 0, 1.00);
       addCutawayWall(outerWalls.west, -WALL_T, 0, 2.60, ROOM_D);
 
-      // ---- EAST WALL (X = ROOM_W .. ROOM_W+WALL_T), solid gable behind toilet, niche & bar/TV ----
-      var ewMat = [matOuterBrick, matWallWhite, matWallCap, matOuterBrick, matOuterBrick, matOuterBrick]; // -X inside
+      // ---- EAST WALL (X = 7.50..7.74) ----
+      var ewMat = [matOuterBrick, matWallWhite, matWallCap, matOuterBrick, matOuterBrick, matOuterBrick];
       addBox(outerWalls.east.full, ROOM_W, ROOM_W + WALL_T, 0, H, 0, ROOM_D, ewMat);
       addBox(outerWalls.east.full, ROOM_W, ROOM_W + WALL_T, H, H + 0.03, 0, ROOM_D, matWallCap, false, true);
+      addBox(outerWalls.east.full, ROOM_W - 0.025, ROOM_W, 0, 0.08, 0, ROOM_D, matBaseboard, false, true);
       addCutawayWall(outerWalls.east, ROOM_W, ROOM_W + WALL_T, 0, ROOM_D);
 
       /* ================= PERMANENT INTERIOR STRUCTURE ================= */
-      // Partition wall (Z = 3.60 .. 3.75): Plywood north (Rum 1), White south (Rum 2)
       var partMat = [matWallWhite, matWallWhite, matWallCap, matWallWhite, matWallWhite, matPlywood];
       addBox(buildingGroup, 0, 2.20, 0, H, 3.60, 3.75, partMat);
       addBox(buildingGroup, 3.10, ROOM_W, 0, H, 3.60, 3.75, partMat);
       addBox(buildingGroup, 2.20, 3.10, 2.08, H, 3.60, 3.75, partMat);
-      // Partition door (white door with upper glass, hinged at X=2.20 opening into Rum 1)
+      // Door casing around partition door
+      addBox(buildingGroup, 2.16, 2.20, 0, 2.11, 3.57, 3.78, matFrameWhite, false, true);
+      addBox(buildingGroup, 3.10, 3.14, 0, 2.11, 3.57, 3.78, matFrameWhite, false, true);
+      addBox(buildingGroup, 2.16, 3.14, 2.08, 2.12, 3.57, 3.78, matFrameWhite, false, true);
+      // Partition door + handle
       var mDoorPivot = new THREE.Group();
       mDoorPivot.position.set(2.20, 0, 3.60);
-      mDoorPivot.rotation.y = 0.55;
+      mDoorPivot.rotation.y = 0.52;
       addBox(mDoorPivot, 0, 0.88, 0.02, 1.38, -0.045, 0, matFrameWhite);
       addBox(mDoorPivot, 0, 0.10, 1.38, 2.06, -0.045, 0, matFrameWhite);
       addBox(mDoorPivot, 0.78, 0.88, 1.38, 2.06, -0.045, 0, matFrameWhite);
       addBox(mDoorPivot, 0, 0.88, 1.96, 2.06, -0.045, 0, matFrameWhite);
       addBox(mDoorPivot, 0.10, 0.78, 1.38, 1.96, -0.028, -0.015, matGlass, false, false);
+      addBox(mDoorPivot, 0.72, 0.82, 1.00, 1.03, -0.08, 0.04, matSteelBrush);
       buildingGroup.add(mDoorPivot);
 
-      // Toilet OSB walls (X=5.75..7.50, Z=0..2.05, H=2.38)
+      // Baseboard Rum 2 north side of partition
+      addBox(buildingGroup, 0, 2.16, 0, 0.08, 3.75, 3.775, matBaseboard, false, true);
+      addBox(buildingGroup, 3.14, ROOM_W, 0, 0.08, 3.75, 3.775, matBaseboard, false, true);
+
+      // Toilet OSB walls
       var TOI_H = 2.38;
       var osbWest = [matWallWhite, matOSB, matWallCap, matOSB, matOSB, matOSB];
       var osbSouth = [matOSB, matOSB, matWallCap, matOSB, matOSB, matWallWhite];
-      // West toilet wall with doorway Z = 0.15..0.95
       addBox(buildingGroup, 5.65, 5.75, 0, TOI_H, 0, 0.15, osbWest);
       addBox(buildingGroup, 5.65, 5.75, 0, TOI_H, 0.95, 2.05, osbWest);
       addBox(buildingGroup, 5.65, 5.75, 2.02, TOI_H, 0.15, 0.95, osbWest);
-      // South toilet wall
+      addBox(buildingGroup, 5.63, 5.77, 0, 2.05, 0.13, 0.16, matFrameWhite, false, false);
+      addBox(buildingGroup, 5.63, 5.77, 0, 2.05, 0.94, 0.97, matFrameWhite, false, false);
       addBox(buildingGroup, 5.65, ROOM_W, 0, TOI_H, 2.05, 2.15, osbSouth);
 
-      // Toilet Fixtures: WC against north wall (X=6.40..6.85, Z=0.04..0.68), facing south
+      // Toilet Fixtures
       var ceramic = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.22, metalness: 0.05 });
-      addBox(buildingGroup, 6.42, 6.86, 0.42, 0.86, 0.04, 0.22, ceramic); // cistern
-      addBox(buildingGroup, 6.48, 6.80, 0, 0.42, 0.16, 0.56, ceramic);    // pedestal base
+      addBox(buildingGroup, 6.42, 6.86, 0.42, 0.86, 0.04, 0.22, ceramic);
+      addBox(buildingGroup, 6.48, 6.80, 0, 0.42, 0.16, 0.56, ceramic);
       var bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.14, 0.14, 20), ceramic);
-      bowl.scale.set(0.95, 1, 1.25);
-      bowl.position.set(6.64, 0.40, 0.44);
-      bowl.castShadow = true;
+      bowl.scale.set(0.95, 1, 1.25); bowl.position.set(6.64, 0.40, 0.44); bowl.castShadow = true;
       buildingGroup.add(bowl);
-      // Paper dispenser on east wall inside toilet
       addBox(buildingGroup, 7.36, 7.49, 0.95, 1.28, 0.30, 0.54, matSteelBrush);
-      // Sink in south half of toilet (X=6.88..7.36, Z=1.35..1.82)
       addBox(buildingGroup, 6.96, 7.48, 0.78, 0.88, 1.32, 1.78, ceramic);
       addBox(buildingGroup, 7.18, 7.24, 0.88, 1.00, 1.52, 1.58, matSteelBrush);
 
-      // Concrete step inside garden door (X=1.75..2.95, Z=6.95..7.40, H=0.24)
+      // Concrete step inside garden door
       addBox(buildingGroup, 1.75, 2.95, 0, 0.24, 6.95, 7.40, matConcrete);
 
-      // Dantherm warm air heater (X=0.05..0.68, Z=5.85..6.50, H=1.88) + flue to SW shaft
+      // Dantherm warm air heater + aligned flue pipe to SW shaft
       var danthermGroup = new THREE.Group();
       addBox(danthermGroup, 0.05, 0.68, 0, 1.88, 5.85, 6.50, matDantherm);
-      // Vent louvers on east face
       for (var ly = 0.62; ly <= 1.66; ly += 0.14) {
-        addBox(danthermGroup, 0.675, 0.69, ly, ly + 0.035, 5.93, 6.42, new THREE.MeshStandardMaterial({ color: 0x065f46, roughness: 0.5 }), false, false);
+        addBox(danthermGroup, 0.675, 0.692, ly, ly + 0.035, 5.93, 6.42, new THREE.MeshStandardMaterial({ color: 0x065f46, roughness: 0.5 }), false, false);
       }
-      // Control panel
       addBox(danthermGroup, 0.675, 0.70, 0.22, 0.48, 5.97, 6.38, matSteelDark, false, false);
-      // Flue pipe & shaft in SW corner (X=0..0.40, Z=6.85..7.40)
       addBox(danthermGroup, 0, 0.40, 0, 2.52, 6.85, 7.40, matWallWhite);
       var flueV = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.34, 16), matSteelDark);
-      flueV.position.set(0.24, 2.03, 6.18);
-      flueV.castShadow = true;
-      danthermGroup.add(flueV);
+      flueV.position.set(0.24, 2.03, 6.18); flueV.castShadow = true; danthermGroup.add(flueV);
       var flue = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.78, 16), matSteelDark);
-      flue.rotation.x = Math.PI / 2;
-      flue.position.set(0.24, 2.16, 6.53);
-      flue.castShadow = true;
-      danthermGroup.add(flue);
+      flue.rotation.x = Math.PI / 2; flue.position.set(0.24, 2.16, 6.53); flue.castShadow = true; danthermGroup.add(flue);
       var flueElbow = new THREE.Mesh(new THREE.SphereGeometry(0.076, 14, 12), matSteelDark);
-      flueElbow.position.set(0.24, 2.16, 6.18);
-      danthermGroup.add(flueElbow);
+      flueElbow.position.set(0.24, 2.16, 6.18); danthermGroup.add(flueElbow);
       buildingGroup.add(danthermGroup);
 
       /* ================= TECHNICAL LAYER (BEAMS, COLUMN, 400V, LIGHTS) ================= */
@@ -770,25 +875,26 @@
       scene.add(techGroup);
 
       function addIBeam(x0, x1, zCenter, yBottom, mat) {
-        var len = x1 - x0;
-        var cx = (x0 + x1) / 2;
         addBox(techGroup, x0, x1, yBottom, yBottom + 0.025, zCenter - 0.08, zCenter + 0.08, mat);
         addBox(techGroup, x0, x1, yBottom + 0.025, yBottom + 0.195, zCenter - 0.015, zCenter + 0.015, mat);
         addBox(techGroup, x0, x1, yBottom + 0.195, yBottom + 0.22, zCenter - 0.08, zCenter + 0.08, mat);
       }
-      // White I-beam Rum 1 (Z = 2.15)
       addIBeam(0, ROOM_W, 2.15, 2.33, matSteelWhite);
-      // Black I-beam Rum 2 (Z = 4.80, X = 0.70..7.50) + steel column at (0.70, 4.80)
       addIBeam(0.70, ROOM_W, 4.80, 2.33, matSteelDark);
       addBox(techGroup, 0.63, 0.77, 0, 2.35, 4.73, 4.87, matSteelDark);
 
+      // Wall clock & mounted paper towel roll on Rum 1 partition wall (photo 3!)
+      var clockFace = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.04, 24), new THREE.MeshStandardMaterial({ map: makeClockTexture(), roughness: 0.4 }));
+      clockFace.rotation.x = Math.PI / 2; clockFace.position.set(5.32, 2.02, 3.57); techGroup.add(clockFace);
+      var paperRoll = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.26, 20), ceramic);
+      paperRoll.rotation.x = Math.PI / 2; paperRoll.position.set(5.26, 1.56, 3.45); techGroup.add(paperRoll);
+
       // Fluorescent light strips
-      var matLightTube = new THREE.MeshBasicMaterial({ color: 0xfffbeb });
       [[2.2, 1.3], [5.0, 2.9], [2.4, 5.6], [5.3, 5.6]].forEach(function (pt) {
-        addBox(techGroup, pt[0] - 0.65, pt[0] + 0.65, 2.48, 2.53, pt[1] - 0.06, pt[1] + 0.06, matLightTube, false, false);
+        addBox(techGroup, pt[0] - 0.65, pt[0] + 0.65, 2.48, 2.53, pt[1] - 0.06, pt[1] + 0.06, matEmissiveWarm, false, false);
       });
 
-      // 5× 400V CEE Outlets (gray box + red plug + green button)
+      // 5× 400V CEE Outlets
       var matRedCEE = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 });
       var matGreenBtn = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.4 });
       var southWallSockets = [];
@@ -800,27 +906,90 @@
         if (faceDir === '-X') g.rotation.y = -Math.PI / 2;
         addBox(g, -0.08, 0.08, -0.09, 0.09, 0, 0.07, matConcrete, false, false);
         var plug = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.065, 14), matRedCEE);
-        plug.rotation.x = Math.PI / 2;
-        plug.position.set(0, -0.02, 0.09);
-        g.add(plug);
+        plug.rotation.x = Math.PI / 2; plug.position.set(0, -0.02, 0.09); g.add(plug);
         addBox(g, -0.04, 0.04, 0.03, 0.075, 0.065, 0.095, matGreenBtn, false, false);
         parent.add(g);
         return g;
       }
-      add400V(techGroup, 3.35, 1.35, 3.59, '-Z');   // Rum 1 partition
-      add400V(techGroup, 5.64, 1.35, 1.15, '-X');   // Toilet OSB west wall
-      add400V(techGroup, 3.30, 1.35, 3.76, '+Z');   // Rum 2 partition
-      // South wall sockets attached to outerWalls.south.full so they hide cleanly on cutaway
+      add400V(techGroup, 3.35, 1.35, 3.59, '-Z');
+      add400V(techGroup, 5.64, 1.35, 1.15, '-X');
+      add400V(techGroup, 3.30, 1.35, 3.76, '+Z');
       southWallSockets.push(add400V(outerWalls.south.full, 3.85, 0.90, ROOM_D - 0.01, '-Z'));
       southWallSockets.push(add400V(outerWalls.south.full, 3.05, 1.25, ROOM_D - 0.01, '-Z'));
 
-      /* ================= TOGGLEABLE FURNITURE: 1. BAR (FOTO 1) ================= */
+      /* ================= SLEEPING CABIN HELPER (140×200 CM BED) ================= */
+      var matDuvet = new THREE.MeshStandardMaterial({ color: 0x2d6a6a, roughness: 0.92 });
+      var matSheet = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 });
+      var matThrow = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.9 });
+      var matSconce = new THREE.MeshStandardMaterial({ color: 0xfff5d6, emissive: 0xffb74d, emissiveIntensity: 0.9 });
+
+      function buildBed140x200(parent, xCenter, zCenter, headDir) {
+        // Unrotated: length 2.00 along X (head at +X), width 1.40 along Z
+        var g = new THREE.Group();
+        g.position.set(xCenter, 0, zCenter);
+        if (headDir === '-X') g.rotation.y = Math.PI;
+        if (headDir === '+Z') g.rotation.y = -Math.PI / 2;
+        if (headDir === '-Z') g.rotation.y = Math.PI / 2;
+        // Oak bed frame & 4 legs
+        addBox(g, -1.00, 1.00, 0.14, 0.30, -0.70, 0.70, matWoodOak);
+        [[-0.94, -0.64], [0.94, -0.64], [-0.94, 0.64], [0.94, 0.64]].forEach(function (l) {
+          addBox(g, l[0] - 0.04, l[0] + 0.04, 0, 0.14, l[1] - 0.04, l[1] + 0.04, matSteelDark);
+        });
+        // Tall slatted headboard at +X
+        addBox(g, 0.94, 1.00, 0.30, 0.96, -0.70, 0.70, matWoodWarm);
+        // Mattress
+        addBox(g, -0.96, 0.94, 0.30, 0.50, -0.66, 0.66, matSheet);
+        // Two fluffy pillows
+        addBox(g, 0.48, 0.88, 0.50, 0.61, -0.60, -0.04, matSheet);
+        addBox(g, 0.48, 0.88, 0.50, 0.61, 0.04, 0.60, matSheet);
+        // Folded duvet & accent throw blanket
+        addBox(g, -0.97, 0.40, 0.50, 0.55, -0.67, 0.67, matDuvet);
+        addBox(g, -0.98, -0.45, 0.55, 0.58, -0.68, 0.68, matThrow);
+        // Warm reading sconce above headboard
+        addBox(g, 0.95, 1.02, 1.24, 1.38, -0.08, 0.08, matSconce, false, false);
+        parent.add(g);
+        return g;
+      }
+
+      /* ================= FORSLAG A: SOVECABINE I RUM 1 NICHE (X=5.40..7.50, Z=2.15..3.60) ================= */
+      var bedAGroup = new THREE.Group();
+      scene.add(bedAGroup);
+      // Extend toilet OSB wall corner by 30 cm west (X=5.40..5.65, Z=2.05..2.15)
+      addBox(bedAGroup, 5.40, 5.65, 0, 2.38, 2.05, 2.15, osbSouth);
+      // Front light wall at X=5.35..5.45, Z=2.15..3.60 with 75 cm sliding doorway (Z=2.45..3.20)
+      addBox(bedAGroup, 5.35, 5.45, 0, 2.38, 2.15, 2.45, matWallWhite);
+      addBox(bedAGroup, 5.35, 5.45, 0, 2.38, 3.20, 3.60, matWallWhite);
+      addBox(bedAGroup, 5.35, 5.45, 2.05, 2.38, 2.45, 3.20, matWallWhite);
+      // Header ventilation grille
+      addBox(bedAGroup, 5.33, 5.47, 2.16, 2.28, 2.60, 3.05, matSteelDark, false, false);
+      // Open wooden sliding door on rail (slid north toward Z=2.15..2.85)
+      addBox(bedAGroup, 5.29, 5.33, 0.02, 2.06, 2.18, 2.52, matWoodTop);
+      addBox(bedAGroup, 5.28, 5.34, 2.06, 2.10, 2.15, 3.55, matSteelDark);
+      addBox(bedAGroup, 5.26, 5.29, 0.96, 1.18, 2.44, 2.47, matSteelBrush);
+      // 140×200 bed snugly inside the 1.45×2.05 m niche!
+      buildBed140x200(bedAGroup, 6.48, 2.875, '+X');
+
+      /* ================= FORSLAG B: SOVECABINE I RUM 2 HJØRNE (X=5.40..7.50, Z=3.75..5.25) ================= */
+      var bedBGroup = new THREE.Group();
+      bedBGroup.visible = false;
+      scene.add(bedBGroup);
+      // South side partition wall (Z=5.25..5.35, X=5.40..7.50)
+      addBox(bedBGroup, 5.40, ROOM_W, 0, 2.32, 5.25, 5.35, matWallWhite);
+      // West front wall with 75 cm doorway (X=5.35..5.45, Z=3.75..5.35)
+      addBox(bedBGroup, 5.35, 5.45, 0, 2.32, 3.75, 4.10, matWallWhite);
+      addBox(bedBGroup, 5.35, 5.45, 0, 2.32, 4.85, 5.35, matWallWhite);
+      addBox(bedBGroup, 5.35, 5.45, 2.05, 2.32, 4.10, 4.85, matWallWhite);
+      addBox(bedBGroup, 5.33, 5.47, 2.14, 2.26, 4.28, 4.68, matSteelDark, false, false);
+      // Sliding door slightly open
+      addBox(bedBGroup, 5.29, 5.33, 0.02, 2.06, 4.58, 5.30, matWoodTop);
+      addBox(bedBGroup, 5.28, 5.34, 2.06, 2.10, 3.80, 5.32, matSteelDark);
+      buildBed140x200(bedBGroup, 6.48, 4.50, '+X');
+
+      /* ================= TOGGLEABLE FURNITURE: 1. BAR & SKIS (FOTO 1) ================= */
       var barGroup = new THREE.Group();
       scene.add(barGroup);
-      // Rustic wooden bar counter in Rum 2 east (X=5.70..6.22, Z=3.85..7.25)
       addBox(barGroup, 5.72, 6.20, 0, 1.02, 3.88, 7.22, matWoodWarm);
       addBox(barGroup, 5.62, 6.28, 1.02, 1.08, 3.85, 7.26, matWoodTop);
-      // Two bar chairs
       [4.55, 5.65].forEach(function (cz) {
         addBox(barGroup, 5.05, 5.45, 0.45, 0.50, cz - 0.20, cz + 0.20, matSteelDark);
         addBox(barGroup, 5.05, 5.11, 0.48, 1.02, cz - 0.20, cz + 0.20, matSteelDark);
@@ -828,155 +997,297 @@
           addBox(barGroup, leg[0] - 0.02, leg[0] + 0.02, 0, 0.45, leg[1] - 0.02, leg[1] + 0.02, matWoodWarm);
         });
       });
-      // Mini fridge behind bar (X=6.88..7.45, Z=3.88..4.42)
+      // Mini fridge behind bar
       addBox(barGroup, 6.88, 7.45, 0, 0.84, 3.88, 4.42, matFrameWhite);
-      // Bottle shelves & bottles attached to east full wall so they don't float during cutaway
+      // Red vintage skis leaning in corner behind bar (foto 1!)
+      var matSkiRed = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.38 });
+      [7.16, 7.28].forEach(function (sx) {
+        var ski = addBox(barGroup, sx, sx + 0.06, 0, 1.62, 3.82, 3.84, matSkiRed);
+        ski.rotation.z = -0.06;
+      });
+      // Bottle shelves & realistic 3D bottles (body + neck)
       var barWallItems = new THREE.Group();
       addBox(barWallItems, 7.20, 7.49, 1.38, 1.43, 4.10, 6.95, matSteelDark);
       addBox(barWallItems, 7.20, 7.49, 1.88, 1.93, 4.10, 6.95, matSteelDark);
       var bottleCols = [0x15803d, 0x1d4ed8, 0xd97706, 0xe11d48, 0xfbbf24, 0x7c3aed, 0x0f766e, 0xe2e8f0];
       for (var bi = 0; bi < 8; bi++) {
-        var bMat = new THREE.MeshStandardMaterial({ color: bottleCols[bi], roughness: 0.22, metalness: 0.1 });
-        var b = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.04, 0.28, 12), bMat);
-        b.position.set(7.34, 2.07, 4.35 + bi * 0.34);
-        b.castShadow = true;
-        barWallItems.add(b);
+        var bMat = new THREE.MeshStandardMaterial({ color: bottleCols[bi], roughness: 0.20, metalness: 0.12 });
+        var bz = 4.35 + bi * 0.34;
+        var bBody = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.040, 0.21, 12), bMat);
+        bBody.position.set(7.34, 2.035, bz); bBody.castShadow = true; barWallItems.add(bBody);
+        var bNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.028, 0.10, 10), bMat);
+        bNeck.position.set(7.34, 2.19, bz); barWallItems.add(bNeck);
       }
-      // Pendant lamp above bar
       var pendCord = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.72, 8), matSteelDark);
-      pendCord.position.set(6.0, 2.18, 5.20);
-      barGroup.add(pendCord);
+      pendCord.position.set(6.0, 2.18, 5.20); barGroup.add(pendCord);
       var pendShade = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.22, 18, 1, true), matSteelDark);
-      pendShade.position.set(6.0, 1.76, 5.20);
-      barGroup.add(pendShade);
+      pendShade.position.set(6.0, 1.76, 5.20); barGroup.add(pendShade);
+      var pendBulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), matEmissiveWarm);
+      pendBulb.position.set(6.0, 1.68, 5.20); barGroup.add(pendBulb);
       outerWalls.east.full.add(barWallItems);
 
-      /* ================= TOGGLEABLE FURNITURE: 2. WORKBENCHES (FOTO 2–3) ================= */
+      /* ================= TOGGLEABLE FURNITURE: 2. WORKBENCHES, RACK, FRIDGE, COMPRESSOR, MC ================= */
       var benchGroup = new THREE.Group();
       scene.add(benchGroup);
 
-      // Rum 1 main workbench + blue drawers + pegboard on partition wall (X=3.85..6.05, Z=2.90..3.58)
-      addBox(benchGroup, 3.85, 6.05, 0.86, 0.92, 2.88, 3.58, matWoodTop);
+      // Rum 1 main workbench + blue drawers + pegboard (split extension hides cleanly when Sovekabine A is ON)
+      addBox(benchGroup, 3.85, 5.26, 0.86, 0.92, 2.88, 3.58, matWoodTop);
       addBox(benchGroup, 3.92, 4.72, 0.18, 0.86, 2.95, 3.56, matSteelWhite);
       for (var dy = 0.26; dy <= 0.74; dy += 0.16) {
         addBox(benchGroup, 3.96, 4.68, dy, dy + 0.11, 2.92, 2.96, matBlueDrawer);
       }
-      addBox(benchGroup, 5.95, 6.03, 0, 0.86, 2.92, 3.00, matSteelWhite);
-      addBox(benchGroup, 5.95, 6.03, 0, 0.86, 3.48, 3.56, matSteelWhite);
-      // Tool pegboard mounted on partition wall
-      addBox(benchGroup, 3.85, 6.05, 1.02, 2.02, 3.55, 3.59, matOSB);
+      addBox(benchGroup, 5.16, 5.24, 0, 0.86, 2.92, 3.00, matSteelWhite);
+      addBox(benchGroup, 5.16, 5.24, 0, 0.86, 3.48, 3.56, matSteelWhite);
+      addBox(benchGroup, 3.85, 5.26, 1.02, 2.02, 3.55, 3.59, matOSB);
+      var benchExtGroup = new THREE.Group();
+      addBox(benchExtGroup, 5.26, 6.05, 0.86, 0.92, 2.88, 3.58, matWoodTop);
+      addBox(benchExtGroup, 5.95, 6.03, 0, 0.86, 2.92, 3.00, matSteelWhite);
+      addBox(benchExtGroup, 5.95, 6.03, 0, 0.86, 3.48, 3.56, matSteelWhite);
+      addBox(benchExtGroup, 5.26, 6.05, 1.02, 2.02, 3.55, 3.59, matOSB);
+      benchGroup.add(benchExtGroup);
+      // Tool silhouettes on pegboard
+      [4.12, 4.30, 4.48, 4.66, 4.86].forEach(function (tx, idx) {
+        addBox(benchGroup, tx, tx + 0.03, 1.24, 1.56 + (idx % 2) * 0.14, 3.52, 3.55, matSteelDark, false, false);
+      });
+      // Hand saw
+      addBox(benchExtGroup, 5.38, 5.44, 1.18, 1.68, 3.52, 3.55, matBlueDrawer, false, false);
 
-      // Rum 1 wooden workbench with vise on north wall (X=3.10..4.55, Z=0.04..0.72)
+      // Rum 1 vise workbench on north wall + wall screw organizer
       addBox(benchGroup, 3.10, 4.55, 0.80, 0.86, 0.04, 0.72, matWoodWarm);
       [[3.14, 0.08], [4.48, 0.08], [3.14, 0.66], [4.48, 0.66]].forEach(function (p) {
         addBox(benchGroup, p[0] - 0.03, p[0] + 0.03, 0, 0.80, p[1] - 0.03, p[1] + 0.03, matSteelDark);
       });
-      // Vise on corner
       addBox(benchGroup, 4.24, 4.46, 0.86, 1.02, 0.50, 0.68, matSteelDark);
+      // Screw drawer box mounted above vise bench (photo 2)
+      addBox(benchGroup, 4.90, 5.36, 1.22, 1.78, 0.02, 0.22, new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 }));
 
-      // Rum 1 stainless industrial fridge in front of toilet wall (X=4.78..5.63, Z=1.28..2.04, H=1.96)
+      // Stainless industrial fridge
       addBox(benchGroup, 4.78, 5.63, 0.12, 1.96, 1.28, 2.04, matSteelBrush);
-      addBox(benchGroup, 4.82, 4.88, 0.90, 1.20, 1.38, 1.42, matSteelDark); // handle
+      addBox(benchGroup, 4.82, 4.88, 0.90, 1.22, 1.38, 1.42, matSteelDark);
       [[4.84, 1.34], [5.56, 1.34], [4.84, 1.96], [5.56, 1.96]].forEach(function (p) {
         addBox(benchGroup, p[0] - 0.03, p[0] + 0.03, 0, 0.12, p[1] - 0.03, p[1] + 0.03, matSteelDark);
       });
 
-      // Rum 1 metal shelving rack in SE niche (X=6.95..7.45, Z=2.25..3.52, H=1.95)
+      // Metal shelving rack in SE niche (hidden automatically when Sovekabine A is ON!)
+      var nicheRackGroup = new THREE.Group();
       for (var sy = 0.25; sy <= 1.85; sy += 0.40) {
-        addBox(benchGroup, 6.95, 7.45, sy, sy + 0.03, 2.25, 3.52, matSteelDark);
+        addBox(nicheRackGroup, 6.95, 7.45, sy, sy + 0.03, 2.25, 3.52, matSteelDark);
       }
       [[6.97, 2.27], [7.43, 2.27], [6.97, 3.50], [7.43, 3.50]].forEach(function (p) {
-        addBox(benchGroup, p[0] - 0.02, p[0] + 0.02, 0, 1.95, p[1] - 0.02, p[1] + 0.02, matSteelDark);
+        addBox(nicheRackGroup, p[0] - 0.02, p[0] + 0.02, 0, 1.95, p[1] - 0.02, p[1] + 0.02, matSteelDark);
       });
+      benchGroup.add(nicheRackGroup);
 
-      // Rum 2 industrial compressor beside Dantherm (X=0.14..0.72, Z=4.92..5.74)
+      // Compressor on wooden pallet beside Dantherm (photo 4!)
+      addBox(benchGroup, 0.08, 0.80, 0, 0.10, 4.86, 5.82, matWoodWarm);
       var tank = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.80, 20), matFrameWhite);
-      tank.rotation.x = Math.PI / 2;
-      tank.position.set(0.42, 0.30, 5.34);
-      tank.castShadow = true;
+      tank.rotation.x = Math.PI / 2; tank.position.set(0.42, 0.36, 5.34); tank.castShadow = true;
       benchGroup.add(tank);
-      addBox(benchGroup, 0.18, 0.66, 0.56, 1.12, 5.02, 5.66, new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.45, metalness: 0.35 }));
+      addBox(benchGroup, 0.18, 0.66, 0.62, 1.18, 5.02, 5.66, new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.45, metalness: 0.35 }));
+
+      // Stylized 3D sport motorcycle in Rum 1 (for realistic scale reference!)
+      function buildMotorcycle(parent, x, z, rotY) {
+        var mc = new THREE.Group();
+        mc.position.set(x, 0, z);
+        mc.rotation.y = rotY || 0;
+        var matTire = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 });
+        var matBody = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.28, metalness: 0.4 });
+        var matYellow = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.32 });
+        [-0.68, 0.68].forEach(function (wx) {
+          var wheel = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.068, 12, 24), matTire);
+          wheel.position.set(wx, 0.34, 0); wheel.castShadow = true; mc.add(wheel);
+        });
+        addBox(mc, -0.45, 0.38, 0.42, 0.82, -0.17, 0.17, matBody);
+        addBox(mc, -0.15, 0.42, 0.68, 0.94, -0.20, 0.20, matYellow); // fairing accent
+        addBox(mc, -0.78, -0.18, 0.72, 0.88, -0.14, 0.14, matTire);   // seat
+        addBox(mc, 0.32, 0.44, 0.88, 0.96, -0.34, 0.34, matSteelBrush); // handlebar
+        parent.add(mc);
+        return mc;
+      }
+      buildMotorcycle(benchGroup, 3.15, 2.05, 0.28);
 
       /* ================= TOGGLEABLE FURNITURE: 3. L-BENCH & TV (FOTO 5) ================= */
       var lbenchGroup = new THREE.Group();
       lbenchGroup.visible = false;
       scene.add(lbenchGroup);
-      // Along east wall (X=6.88..7.46, Z=4.55..7.35)
       addBox(lbenchGroup, 6.88, 7.46, 0.84, 0.90, 4.55, 7.35, matWoodTop);
       addBox(lbenchGroup, 6.92, 7.44, 0.28, 0.32, 4.60, 7.30, matSteelWhite);
-      // Return along south wall under window (X=5.20..6.88, Z=6.80..7.36)
       addBox(lbenchGroup, 5.20, 6.88, 0.84, 0.90, 6.80, 7.36, matWoodTop);
       addBox(lbenchGroup, 5.24, 6.86, 0.28, 0.32, 6.84, 7.32, matSteelWhite);
       [[5.24, 6.84], [5.24, 7.32], [6.92, 4.60], [6.92, 6.84]].forEach(function (p) {
         addBox(lbenchGroup, p[0] - 0.03, p[0] + 0.03, 0, 0.84, p[1] - 0.03, p[1] + 0.03, matSteelWhite);
       });
-      // Flatscreen TV on east wall (attached to outerWalls.east.full so it hides during cutaway)
       var tvOnWall = addBox(outerWalls.east.full, 7.41, 7.48, 1.58, 2.08, 5.28, 6.18, new THREE.MeshStandardMaterial({ color: 0x0b0f19, roughness: 0.2, metalness: 0.4 }));
       tvOnWall.visible = false;
+
+      /* ================= CUSTOM USER-IMPORTED 2D ITEMS ================= */
+      var customGroup = new THREE.Group();
+      scene.add(customGroup);
+      var STORAGE_KEY = 'seest_bakke_93_custom_items_v1';
+
+      function loadCustomItemsFromUrlOrStorage() {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var cParam = params.get('custom');
+          if (cParam) {
+            var jsonStr = decodeURIComponent(escape(atob(decodeURIComponent(cParam))));
+            var arr = JSON.parse(jsonStr);
+            if (Array.isArray(arr)) { return arr; }
+          }
+        } catch (e) {}
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) { return parsed; }
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      function buildCustomItems3D(items) {
+        if (!items || items.length === 0) { return; }
+        var note = document.getElementById('custom-sync-note');
+        note.textContent = '✓ Indlæst ' + items.length + ' møbler/emner fra 2D-plantegningen.';
+        note.classList.add('visible');
+
+        items.forEach(function (it) {
+          var wM = it.w || 1.2, hM = it.h || 0.6;
+          var cx2d = it.x + wM / 2;
+          var cy2d = it.y + hM / 2;
+          // Exact 2D -> 3D compass conversion: X = 7.50 - cy2d, Z = cx2d
+          var gx = 7.50 - cy2d;
+          var gz = cx2d;
+
+          var g = new THREE.Group();
+          g.position.set(gx, 0, gz);
+          g.rotation.y = -(it.rot || 0) * Math.PI / 180;
+
+          if (it.type === 'bed140' || it.type === 'bed90') {
+            addBox(g, -hM / 2, hM / 2, 0.14, 0.30, -wM / 2, wM / 2, matWoodOak);
+            addBox(g, hM / 2 - 0.06, hM / 2, 0.30, 0.90, -wM / 2, wM / 2, matWoodWarm);
+            addBox(g, -hM / 2 + 0.03, hM / 2 - 0.05, 0.30, 0.50, -wM / 2 + 0.03, wM / 2 - 0.03, matSheet);
+            addBox(g, -hM / 2 + 0.02, hM * 0.18, 0.50, 0.55, -wM / 2 + 0.02, wM / 2 - 0.02, matDuvet);
+          } else if (it.type === 'wall150' || it.type === 'walldoor150') {
+            addBox(g, -hM / 2, hM / 2, 0, 2.30, -wM / 2, wM / 2, matWallWhite);
+          } else if (it.type === 'sofa210') {
+            var matSofa = new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.85 });
+            addBox(g, -hM / 2, hM / 2, 0.08, 0.44, -wM / 2, wM / 2, matSofa);
+            addBox(g, hM / 2 - 0.20, hM / 2, 0.44, 0.86, -wM / 2, wM / 2, matSofa);
+          } else if (it.type === 'mc210') {
+            buildMotorcycle(g, 0, 0, Math.PI / 2);
+          } else if (it.type === 'fridge60') {
+            addBox(g, -hM / 2, hM / 2, 0, 1.85, -wM / 2, wM / 2, matSteelBrush);
+          } else if (it.type === 'cabinet120') {
+            addBox(g, -hM / 2, hM / 2, 0, 1.90, -wM / 2, wM / 2, matSteelDark);
+          } else if (it.type === 'bar220') {
+            addBox(g, -hM / 2, hM / 2, 0, 1.04, -wM / 2, wM / 2, matWoodWarm);
+            addBox(g, -hM / 2 - 0.04, hM / 2 + 0.04, 1.04, 1.10, -wM / 2 - 0.03, wM / 2 + 0.03, matWoodTop);
+          } else {
+            addBox(g, -hM / 2, hM / 2, 0.78, 0.86, -wM / 2, wM / 2, matWoodTop);
+            [[-hM / 2 + 0.04, -wM / 2 + 0.04], [hM / 2 - 0.04, -wM / 2 + 0.04], [-hM / 2 + 0.04, wM / 2 - 0.04], [hM / 2 - 0.04, wM / 2 - 0.04]].forEach(function (l) {
+              addBox(g, l[0] - 0.03, l[0] + 0.03, 0, 0.78, l[1] - 0.03, l[1] + 0.03, matSteelDark);
+            });
+          }
+          customGroup.add(g);
+        });
+      }
+      buildCustomItems3D(loadCustomItemsFromUrlOrStorage());
 
       /* ================= TOGGLEABLE ROOF & RAFTERS ================= */
       var roofGroup = new THREE.Group();
       roofGroup.visible = false;
       scene.add(roofGroup);
-      var ridgeZ = 3.67;
-      var eaveY = H + 0.02;
-      var ridgeY = H + 1.55;
+      var ridgeZ = 3.67, eaveY = H + 0.02, ridgeY = H + 1.55;
       var slopeLen = Math.hypot(3.98, ridgeY - eaveY);
       var slopeAngle = Math.atan2(ridgeY - eaveY, 3.98);
       var matRoof = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85, side: THREE.DoubleSide });
       var matRafter = new THREE.MeshStandardMaterial({ color: 0x8d6339, roughness: 0.88 });
-
-      // North slope
       var roofN = new THREE.Mesh(new THREE.BoxGeometry(ROOM_W + 0.90, 0.08, slopeLen), matRoof);
-      roofN.position.set(ROOM_W / 2, (eaveY + ridgeY) / 2, ridgeZ - 1.99);
-      roofN.rotation.x = -slopeAngle;
-      roofN.castShadow = true;
-      roofGroup.add(roofN);
-      // South slope
+      roofN.position.set(ROOM_W / 2, (eaveY + ridgeY) / 2, ridgeZ - 1.99); roofN.rotation.x = -slopeAngle; roofN.castShadow = true; roofGroup.add(roofN);
       var roofS = new THREE.Mesh(new THREE.BoxGeometry(ROOM_W + 0.90, 0.08, slopeLen), matRoof);
-      roofS.position.set(ROOM_W / 2, (eaveY + ridgeY) / 2, ridgeZ + 1.99);
-      roofS.rotation.x = slopeAngle;
-      roofS.castShadow = true;
-      roofGroup.add(roofS);
-      // Timber rafters underneath
+      roofS.position.set(ROOM_W / 2, (eaveY + ridgeY) / 2, ridgeZ + 1.99); roofS.rotation.x = slopeAngle; roofS.castShadow = true; roofGroup.add(roofS);
       for (var rx = 0.2; rx <= ROOM_W - 0.1; rx += 1.15) {
         addBox(roofGroup, rx - 0.04, rx + 0.04, eaveY - 0.10, eaveY + 0.02, 0.0, ROOM_D, matRafter);
       }
 
-      /* ================= TOGGLEABLE SURROUNDINGS (GARDEN, FENCE, DRIVEWAY) ================= */
+      /* ================= ENHANCED SURROUNDINGS ================= */
       var envGroup = new THREE.Group();
       scene.add(envGroup);
 
-      // Wide grass ground plane
-      var grass = new THREE.Mesh(new THREE.PlaneGeometry(54, 54), new THREE.MeshStandardMaterial({ map: makeGrassTexture(), roughness: 0.96 }));
-      grass.rotation.x = -Math.PI / 2;
-      grass.position.set(ROOM_W / 2, -0.145, ROOM_D / 2);
-      grass.receiveShadow = true;
+      var grass = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ map: makeGrassTexture(), roughness: 0.96 }));
+      grass.rotation.x = -Math.PI / 2; grass.position.set(ROOM_W / 2, -0.145, ROOM_D / 2); grass.receiveShadow = true;
       envGroup.add(grass);
 
-      // Courtyard north of building (Rum 1 side)
       addBox(envGroup, -3.2, ROOM_W + 1.2, -0.14, -0.06, -5.8, -WALL_T, matCourtyard, false, true);
-      // Driveway along west side leading straight to the wide workshop entrance
       addBox(envGroup, -4.4, -WALL_T, -0.14, -0.05, -5.8, ROOM_D + 0.6, matDriveway, false, true);
-      // Stepping stone / path outside garden door
-      addBox(envGroup, 1.70, 3.00, -0.14, -0.04, ROOM_D + WALL_T, ROOM_D + 1.80, matConcrete, false, true);
-      // Wooden garden fence east & south-east (visible through 3-fags window in photo 5!)
-      addBox(envGroup, ROOM_W + 2.4, ROOM_W + 2.52, -0.14, 1.78, 1.8, ROOM_D + 4.8, matFence);
-      addBox(envGroup, ROOM_W + 0.4, ROOM_W + 2.52, -0.14, 1.78, ROOM_D + 4.68, ROOM_D + 4.80, matFence);
-      // Simple stylized garden tree positioned clear of hero camera sightline
+      // Stepping stone path leading from garden door into the south lawn
+      [0.45, 1.25, 2.05, 2.85].forEach(function (oz) {
+        addBox(envGroup, 1.95, 2.75, -0.14, -0.04, ROOM_D + WALL_T + oz, ROOM_D + WALL_T + oz + 0.55, matConcrete, false, true);
+      });
+      // Wooden fence with vertical posts & horizontal rails
+      addBox(envGroup, ROOM_W + 2.4, ROOM_W + 2.50, -0.14, 1.78, 1.4, ROOM_D + 5.2, matFence);
+      for (var fz = 1.5; fz <= ROOM_D + 5.1; fz += 1.8) {
+        addBox(envGroup, ROOM_W + 2.34, ROOM_W + 2.54, -0.14, 1.88, fz - 0.05, fz + 0.05, matSteelDark);
+      }
+      addBox(envGroup, ROOM_W + 0.2, ROOM_W + 2.52, -0.14, 1.78, ROOM_D + 5.10, ROOM_D + 5.20, matFence);
+      // Lush bushes along garden edge (kept low & clear of hero camera)
+      var matBush = new THREE.MeshStandardMaterial({ color: 0x3f6e33, roughness: 0.92 });
+      [[-1.1, 8.8, 0.72], [0.2, 10.6, 0.62], [8.8, 9.6, 0.78], [9.2, 7.2, 0.68]].forEach(function (b) {
+        var bush = new THREE.Mesh(new THREE.SphereGeometry(b[2], 14, 10), matBush);
+        bush.scale.set(1.15, 0.8, 1.05); bush.position.set(b[0], b[2] * 0.45, b[1]); bush.castShadow = true;
+        envGroup.add(bush);
+      });
+      // Tree positioned clear of hero camera sightline
       var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.20, 2.2, 10), new THREE.MeshStandardMaterial({ color: 0x6b4f35, roughness: 0.95 }));
-      trunk.position.set(-2.2, 0.95, 11.4);
-      trunk.castShadow = true;
-      envGroup.add(trunk);
+      trunk.position.set(-2.4, 0.95, 11.4); trunk.castShadow = true; envGroup.add(trunk);
       var canopy = new THREE.Mesh(new THREE.SphereGeometry(1.65, 16, 12), new THREE.MeshStandardMaterial({ color: 0x4d7c3f, roughness: 0.9 }));
-      canopy.position.set(-2.2, 3.0, 11.4);
-      canopy.castShadow = true;
-      envGroup.add(canopy);
+      canopy.position.set(-2.4, 3.0, 11.4); canopy.castShadow = true; envGroup.add(canopy);
 
-      /* ================= CAMERA PRESETS & SMOOTH ORBIT CONTROLS ================= */
+      /* ================= FLOATING 3D ROOM LABELS ================= */
+      var labelsContainer = document.getElementById('labels-3d');
+      var chkLabels = document.getElementById('chk-labels');
+      var roomLabels = [
+        { text: 'RUM 1 · Værksted', pos: new THREE.Vector3(2.9, 1.35, 1.85), cls: '' },
+        { text: 'RUM 2 · Lyst værksted', pos: new THREE.Vector3(3.6, 1.35, 5.65), cls: '' },
+        { text: 'WC', pos: new THREE.Vector3(6.6, 1.55, 1.00), cls: 'wc' },
+        { text: 'Dantherm', pos: new THREE.Vector3(0.4, 2.30, 6.20), cls: '' },
+        { text: 'Sovekabine A · 140×200', pos: new THREE.Vector3(6.48, 1.48, 2.88), cls: 'accent', cond: function () { return bedAGroup.visible; } },
+        { text: 'Sovekabine B · 140×200', pos: new THREE.Vector3(6.48, 1.48, 4.50), cls: 'accent', cond: function () { return bedBGroup.visible; } }
+      ];
+      roomLabels.forEach(function (l) {
+        var el = document.createElement('div');
+        el.className = 'lbl-3d ' + (l.cls || '');
+        el.textContent = l.text;
+        labelsContainer.appendChild(el);
+        l.el = el;
+      });
+      var projVec = new THREE.Vector3();
+      function updateLabels3D() {
+        var show = chkLabels.checked;
+        roomLabels.forEach(function (l) {
+          if (!show || (l.cond && !l.cond())) {
+            l.el.style.display = 'none';
+            return;
+          }
+          projVec.copy(l.pos).project(camera);
+          if (projVec.z > 1) {
+            l.el.style.display = 'none';
+            return;
+          }
+          var sx = (projVec.x * 0.5 + 0.5) * window.innerWidth;
+          var sy = (-projVec.y * 0.5 + 0.5) * window.innerHeight;
+          l.el.style.display = 'block';
+          l.el.style.left = sx.toFixed(1) + 'px';
+          l.el.style.top = sy.toFixed(1) + 'px';
+        });
+      }
+
+      /* ================= CAMERA PRESETS & ORBIT + WASD ================= */
       var presets = {
-        hero: { pos: new THREE.Vector3(11.6, 9.6, 15.6), target: new THREE.Vector3(4.5, 0.45, 3.7) },
+        hero: { pos: new THREE.Vector3(11.6, 9.5, 15.8), target: new THREE.Vector3(4.55, 0.45, 3.7) },
         nw:   { pos: new THREE.Vector3(-6.2, 7.8, -6.2), target: new THREE.Vector3(4.2, 0.65, 3.7) },
+        bedA: { pos: new THREE.Vector3(4.65, 6.25, 3.05), target: new THREE.Vector3(6.48, 0.42, 2.85) },
         rum1: { pos: new THREE.Vector3(0.65, 1.65, 1.90), target: new THREE.Vector3(5.6, 1.15, 2.15) },
         rum2: { pos: new THREE.Vector3(1.15, 1.65, 5.10), target: new THREE.Vector3(6.6, 1.15, 5.65) },
         top:  { pos: new THREE.Vector3(4.35, 17.8, 4.10), target: new THREE.Vector3(4.35, 0.0, 3.70) }
@@ -1000,10 +1311,7 @@
         goalPos.copy(p.pos);
         goalTarget.copy(p.target);
         if (instant) {
-          curPos.copy(p.pos);
-          target.copy(p.target);
-          applyCamera(curPos, target);
-          animating = false;
+          curPos.copy(p.pos); target.copy(p.target); applyCamera(curPos, target); animating = false;
         } else {
           animating = true;
         }
@@ -1012,143 +1320,137 @@
         });
       }
 
-      // Smart face-based cutaway updater
+      /* ================= DAY / NIGHT LIGHTING MODE ================= */
+      function setLightMode(mode) {
+        var isNight = (mode === 'night');
+        skyMat.map = isNight ? skyNightTex : skyDayTex;
+        skyMat.needsUpdate = true;
+        scene.fog.color.setHex(isNight ? 0x151c2e : 0xdbeafe);
+        hemiLight.intensity = isNight ? 0.24 : 0.85;
+        sunLight.intensity = isNight ? 0.22 : 1.38;
+        sunLight.color.setHex(isNight ? 0x93c5fd : 0xfff1d2);
+        fillLight.intensity = isNight ? 0.14 : 0.42;
+        lamp1.intensity = isNight ? 1.65 : 0.42;
+        lamp2.intensity = isNight ? 1.75 : 0.46;
+        barGlow.intensity = isNight ? 1.45 : 0.0;
+        bedAGlow.intensity = isNight ? 1.35 : 0.35;
+        bedBGlow.intensity = isNight ? 1.35 : 0.35;
+        matEmissiveWarm.emissiveIntensity = isNight ? 1.35 : 0.35;
+        matSconce.emissiveIntensity = isNight ? 1.6 : 0.85;
+        document.querySelectorAll('.light-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-light') === mode);
+        });
+      }
+
+      document.querySelectorAll('.light-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          setLightMode(b.getAttribute('data-light'));
+        });
+      });
+
+      /* ================= SMART CUTAWAY ================= */
       var chkCutaway = document.getElementById('chk-cutaway');
       function updateCutaway() {
         var enabled = chkCutaway.checked;
         var insideCam = (camera.position.x > -0.2 && camera.position.x < ROOM_W + 0.2 && camera.position.z > -0.2 && camera.position.z < ROOM_D + 0.2 && camera.position.y < 2.6);
         if (!enabled || insideCam) {
           ['north', 'south', 'west', 'east'].forEach(function (k) {
-            outerWalls[k].full.visible = true;
-            outerWalls[k].low.visible = false;
+            outerWalls[k].full.visible = true; outerWalls[k].low.visible = false;
           });
           return;
         }
-        // Drop the wall(s) facing the camera for unobstructed architectural cutaway
         var dx = camera.position.x - CENTER.x;
         var dz = camera.position.z - CENTER.z;
-        var cutNorth = (dz < -1.0);
-        var cutSouth = (dz > 1.0);
-        var cutWest = (dx < -1.0);
-        var cutEast = (dx > 1.0);
-
-        outerWalls.north.full.visible = !cutNorth;
-        outerWalls.north.low.visible = cutNorth;
-        outerWalls.south.full.visible = !cutSouth;
-        outerWalls.south.low.visible = cutSouth;
-        outerWalls.west.full.visible = !cutWest;
-        outerWalls.west.low.visible = cutWest;
-        outerWalls.east.full.visible = !cutEast;
-        outerWalls.east.low.visible = cutEast;
+        var cutNorth = (dz < -1.0), cutSouth = (dz > 1.0), cutWest = (dx < -1.0), cutEast = (dx > 1.0);
+        outerWalls.north.full.visible = !cutNorth; outerWalls.north.low.visible = cutNorth;
+        outerWalls.south.full.visible = !cutSouth; outerWalls.south.low.visible = cutSouth;
+        outerWalls.west.full.visible = !cutWest; outerWalls.west.low.visible = cutWest;
+        outerWalls.east.full.visible = !cutEast; outerWalls.east.low.visible = cutEast;
       }
 
-      // Orbit / Pan / Zoom pointer handlers
-      var isDown = false;
-      var isPan = false;
-      var prevX = 0, prevY = 0;
-
+      /* ================= POINTER ORBIT/PAN/ZOOM + WASD ================= */
+      var isDown = false, isPan = false, prevX = 0, prevY = 0;
       viewport.addEventListener('contextmenu', function (e) { e.preventDefault(); });
       viewport.addEventListener('pointerdown', function (e) {
-        isDown = true;
-        isPan = (e.button === 2 || e.shiftKey);
-        prevX = e.clientX;
-        prevY = e.clientY;
-        animating = false;
+        isDown = true; isPan = (e.button === 2 || e.shiftKey);
+        prevX = e.clientX; prevY = e.clientY; animating = false;
         viewport.classList.add('dragging');
-        if (viewport.setPointerCapture) {
-          try { viewport.setPointerCapture(e.pointerId); } catch (err) {}
-        }
+        if (viewport.setPointerCapture) { try { viewport.setPointerCapture(e.pointerId); } catch (err) {} }
       });
-
       viewport.addEventListener('pointermove', function (e) {
         if (!isDown) { return; }
-        var dx = e.clientX - prevX;
-        var dy = e.clientY - prevY;
-        prevX = e.clientX;
-        prevY = e.clientY;
-
+        var dx = e.clientX - prevX, dy = e.clientY - prevY;
+        prevX = e.clientX; prevY = e.clientY;
         if (isPan) {
-          var offset = curPos.clone().sub(target);
-          var dist = offset.length();
+          var dist = curPos.clone().sub(target).length();
           var panSpeed = dist * 0.0014;
           var forward = new THREE.Vector3().subVectors(target, curPos).normalize();
           var right = new THREE.Vector3().crossVectors(forward, camera.up).normalize();
           var up = new THREE.Vector3().crossVectors(right, forward).normalize();
           var move = right.multiplyScalar(-dx * panSpeed).add(up.multiplyScalar(dy * panSpeed));
-          curPos.add(move);
-          target.add(move);
+          curPos.add(move); target.add(move);
         } else {
           var off = curPos.clone().sub(target);
           spherical.setFromVector3(off);
           spherical.theta -= dx * 0.0065;
-          spherical.phi -= dy * 0.0065;
-          spherical.phi = Math.max(0.08, Math.min(Math.PI / 2 - 0.04, spherical.phi));
+          spherical.phi = Math.max(0.08, Math.min(Math.PI / 2 - 0.04, spherical.phi - dy * 0.0065));
           off.setFromSpherical(spherical);
           curPos.copy(target).add(off);
         }
         applyCamera(curPos, target);
       });
-
-      function endPointer() {
-        isDown = false;
-        viewport.classList.remove('dragging');
-      }
+      function endPointer() { isDown = false; viewport.classList.remove('dragging'); }
       viewport.addEventListener('pointerup', endPointer);
       viewport.addEventListener('pointercancel', endPointer);
-
       viewport.addEventListener('wheel', function (e) {
-        e.preventDefault();
-        animating = false;
+        e.preventDefault(); animating = false;
         var off = curPos.clone().sub(target);
-        var factor = e.deltaY > 0 ? 1.12 : 0.89;
-        var nextLen = Math.max(2.0, Math.min(34, off.length() * factor));
-        off.setLength(nextLen);
-        curPos.copy(target).add(off);
-        applyCamera(curPos, target);
+        off.setLength(Math.max(2.0, Math.min(34, off.length() * (e.deltaY > 0 ? 1.12 : 0.89))));
+        curPos.copy(target).add(off); applyCamera(curPos, target);
       }, { passive: false });
+
+      var keysDown = {};
+      window.addEventListener('keydown', function (e) { keysDown[e.key.toLowerCase()] = true; });
+      window.addEventListener('keyup', function (e) { keysDown[e.key.toLowerCase()] = false; });
 
       /* ================= UI EVENT WIRING ================= */
       document.querySelectorAll('.cam-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          goToPreset(btn.getAttribute('data-cam'), false);
-        });
+        btn.addEventListener('click', function () { goToPreset(btn.getAttribute('data-cam'), false); });
       });
 
-      document.getElementById('chk-roof').addEventListener('change', function (e) {
-        roofGroup.visible = e.target.checked;
-      });
-      document.getElementById('chk-tech').addEventListener('change', function (e) {
-        techGroup.visible = e.target.checked;
-        southWallSockets.forEach(function (s) { s.visible = e.target.checked; });
-      });
-      document.getElementById('chk-env').addEventListener('change', function (e) {
-        envGroup.visible = e.target.checked;
-      });
-
+      var chkBedA = document.getElementById('chk-bed-a');
+      var chkBedB = document.getElementById('chk-bed-b');
       var chkBar = document.getElementById('chk-bar');
       var chkBenches = document.getElementById('chk-benches');
       var chkLBench = document.getElementById('chk-lbench');
 
-      chkBar.addEventListener('change', function () {
-        barGroup.visible = chkBar.checked;
-        barWallItems.visible = chkBar.checked;
+      function syncBedVisibility() {
+        bedAGroup.visible = chkBedA.checked;
+        bedBGroup.visible = chkBedB.checked;
+        nicheRackGroup.visible = !chkBedA.checked;
+        benchExtGroup.visible = !chkBedA.checked;
+        barGroup.visible = chkBar.checked && !chkBedB.checked;
+        barWallItems.visible = chkBar.checked && !chkBedB.checked;
+      }
+      chkBedA.addEventListener('change', syncBedVisibility);
+      chkBedB.addEventListener('change', syncBedVisibility);
+      chkBar.addEventListener('change', syncBedVisibility);
+      syncBedVisibility();
+
+      chkBenches.addEventListener('change', function () { benchGroup.visible = chkBenches.checked; });
+      chkLBench.addEventListener('change', function () { lbenchGroup.visible = chkLBench.checked; tvOnWall.visible = chkLBench.checked; });
+      document.getElementById('chk-roof').addEventListener('change', function (e) { roofGroup.visible = e.target.checked; });
+      document.getElementById('chk-tech').addEventListener('change', function (e) {
+        techGroup.visible = e.target.checked;
+        southWallSockets.forEach(function (s) { s.visible = e.target.checked; });
       });
-      chkBenches.addEventListener('change', function () {
-        benchGroup.visible = chkBenches.checked;
-      });
-      chkLBench.addEventListener('change', function () {
-        lbenchGroup.visible = chkLBench.checked;
-        tvOnWall.visible = chkLBench.checked;
-      });
+      document.getElementById('chk-env').addEventListener('change', function (e) { envGroup.visible = e.target.checked; });
+
       document.getElementById('btn-empty').addEventListener('click', function () {
-        chkBar.checked = false;
-        chkBenches.checked = false;
-        chkLBench.checked = false;
-        barGroup.visible = false;
-        barWallItems.visible = false;
-        benchGroup.visible = false;
-        lbenchGroup.visible = false;
-        tvOnWall.visible = false;
+        chkBar.checked = false; chkBenches.checked = false; chkLBench.checked = false;
+        chkBedA.checked = false; chkBedB.checked = false;
+        syncBedVisibility();
+        benchGroup.visible = false; lbenchGroup.visible = false; tvOnWall.visible = false;
       });
 
       window.addEventListener('resize', function () {
@@ -1157,28 +1459,42 @@
         renderer.setSize(window.innerWidth, window.innerHeight);
       });
 
-      // URL hash preset support (e.g. #nw, #rum1, #rum2, #top)
-      var hashPreset = (window.location.hash || '').replace('#', '');
-      if (presets[hashPreset]) {
-        goToPreset(hashPreset, true);
+      // Hash shortcuts (#hero, #nw, #bedA, #rum1, #rum2, #top, #night)
+      var rawHash = (window.location.hash || '').replace('#', '');
+      if (rawHash === 'night') {
+        setLightMode('night');
+      } else if (presets[rawHash]) {
+        goToPreset(rawHash, true);
       }
 
       /* ================= RENDER LOOP ================= */
       function animate() {
         requestAnimationFrame(animate);
+        // Smooth WASD / arrow key panning
+        var moveStep = 0.10;
+        var fwd = new THREE.Vector3().subVectors(target, curPos); fwd.y = 0;
+        if (fwd.lengthSq() > 0.001) { fwd.normalize(); }
+        var rgt = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+        var delta = new THREE.Vector3();
+        if (keysDown['w'] || keysDown['arrowup']) delta.addScaledVector(fwd, moveStep);
+        if (keysDown['s'] || keysDown['arrowdown']) delta.addScaledVector(fwd, -moveStep);
+        if (keysDown['d'] || keysDown['arrowright']) delta.addScaledVector(rgt, moveStep);
+        if (keysDown['a'] || keysDown['arrowleft']) delta.addScaledVector(rgt, -moveStep);
+        if (delta.lengthSq() > 0) {
+          animating = false; curPos.add(delta); target.add(delta); applyCamera(curPos, target);
+        }
+
         if (animating) {
           curPos.lerp(goalPos, 0.12);
           target.lerp(goalTarget, 0.12);
           applyCamera(curPos, target);
           if (curPos.distanceTo(goalPos) < 0.02 && target.distanceTo(goalTarget) < 0.02) {
-            curPos.copy(goalPos);
-            target.copy(goalTarget);
-            applyCamera(curPos, target);
-            animating = false;
+            curPos.copy(goalPos); target.copy(goalTarget); applyCamera(curPos, target); animating = false;
           }
         }
         updateCutaway();
         renderer.render(scene, camera);
+        updateLabels3D();
       }
       animate();
     })();
