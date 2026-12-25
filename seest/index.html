@@ -202,19 +202,270 @@
     }
     .map-frame-wrap {
       position: relative;
-      background: #e2e8f0;
+      background: #cbd5e1;
       min-height: 540px;
       height: 580px;
+      overflow: hidden;
     }
     .app.mode-split .map-frame-wrap {
       min-height: 460px;
       height: 520px;
     }
-    .map-frame-wrap iframe {
+    #tile-map {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #d8dee6;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #tile-map.dragging {
+      cursor: grabbing;
+    }
+    #tile-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .map-tile {
+      position: absolute;
+      width: 256px;
+      height: 256px;
+      border: 0;
+      margin: 0;
+      padding: 0;
+      max-width: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+      background: rgba(148, 163, 184, 0.14);
+    }
+    #map-pin {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: none;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.45));
+    }
+    .map-pin-label {
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      white-space: nowrap;
+      margin-bottom: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      letter-spacing: 0.1px;
+    }
+    .map-pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      background: #dc2626;
+      border: 2.5px solid #ffffff;
+      position: relative;
+      margin-bottom: 2px;
+    }
+    .map-pin-dot::after {
+      content: "";
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #ffffff;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .map-controls {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+    }
+    .map-ctrl-btn {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-bottom: 1px solid #e2e8f0;
+      background: transparent;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s;
+    }
+    .map-ctrl-btn:last-child {
+      border-bottom: 0;
+      font-size: 16px;
+    }
+    .map-ctrl-btn:hover {
+      background: #f1f5f9;
+    }
+    .map-ctrl-btn:active {
+      background: #e2e8f0;
+    }
+    #map-badge {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.9);
+      color: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      border-radius: 5px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+    }
+    #map-error {
+      display: none;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      border-radius: 8px;
+      padding: 14px 18px;
+      max-width: 360px;
+      text-align: center;
+      font-size: 12.5px;
+      line-height: 1.45;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
+    }
+    #map-error.visible {
+      display: block;
+    }
+    #map-error strong {
+      display: block;
+      color: #92400e;
+      font-size: 13.5px;
+      margin-bottom: 4px;
+    }
+    /* Overlay controls bar above map */
+    .overlay-toolbar {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      font-size: 12px;
+      color: #334155;
+    }
+    .ov-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: #0f172a;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .ov-check input {
+      accent-color: var(--accent);
+      margin: 0;
+      cursor: pointer;
+    }
+    .ov-slider {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .ov-slider input[type="range"] {
+      width: 92px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .ov-val {
+      min-width: 36px;
+      font-variant-numeric: tabular-nums;
+      color: #0f172a;
+      font-weight: 700;
+    }
+    .ov-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0f172a;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+    }
+    .ov-btn:hover {
+      background: #e2e8f0;
+      border-color: #64748b;
+    }
+    .ov-btn.active {
+      background: #0f766e;
+      border-color: #0f766e;
+      color: #ffffff;
+    }
+    /* Floorplan SVG overlay positioned over Building 2 */
+    #map-plan-overlay {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: 50% 50%;
+      pointer-events: none;
+      z-index: 8;
+      filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.45));
+      will-change: transform, left, top, width, height;
+    }
+    #map-plan-overlay.move-mode {
+      pointer-events: auto;
+      cursor: move;
+      filter: drop-shadow(0 0 0 2px #0f766e) drop-shadow(0 4px 14px rgba(15, 118, 110, 0.55));
+    }
+    #tile-map.move-overlay-mode {
+      cursor: crosshair;
+    }
+    #map-plan-overlay svg {
       display: block;
       width: 100%;
       height: 100%;
-      border: 0;
+      max-width: none;
+      overflow: visible;
+    }
+    #map-plan-overlay.low-zoom .ov-text {
+      opacity: 0;
     }
     .outdoor-links {
       padding: 12px 16px;
@@ -851,13 +1102,163 @@
         <div class="map-types" role="group" aria-label="Vælg korttype">
           <button type="button" class="map-type-btn active" data-map-type="hybrid">Satellit (hybrid)</button>
           <button type="button" class="map-type-btn" data-map-type="satellite">Ren satellit</button>
-          <button type="button" class="map-type-btn" data-map-type="roadmap">Vejkort</button>
-          <button type="button" class="map-type-btn" data-map-type="osm">OpenStreetMap (bygninger)</button>
+          <button type="button" class="map-type-btn" data-map-type="esri">Esri Luftfoto</button>
+          <button type="button" class="map-type-btn" data-map-type="carto">Vejkort &amp; bygninger</button>
         </div>
       </div>
 
+      <div class="overlay-toolbar" role="region" aria-label="Plantegning på kort indstillinger">
+        <label class="ov-check"><input type="checkbox" id="ov-toggle" checked /> Plantegning på kort</label>
+        <label class="ov-slider">Gennemsigtighed <input type="range" id="ov-opacity" min="20" max="100" value="84" /> <span class="ov-val" id="ov-opacity-val">84%</span></label>
+        <label class="ov-slider">Rotation <input type="range" id="ov-rotation" min="-180" max="180" value="81" /> <span class="ov-val" id="ov-rotation-val">81°</span></label>
+        <button type="button" class="ov-btn" id="ov-rot90" title="Drej 90° med uret">↻ 90°</button>
+        <button type="button" class="ov-btn" id="ov-move-btn" title="Aktivér for at flytte plantegningen direkte på kortet">✋ Flyt plantegning</button>
+        <button type="button" class="ov-btn" id="ov-reset-btn" title="Nulstil placering, rotation og gennemsigtighed">Nulstil</button>
+      </div>
+
       <div class="map-frame-wrap">
-        <iframe id="outdoor-iframe" title="Satellitfoto og kort over Seest Bakke 93, 6000 Kolding" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        <div id="tile-map" role="region" aria-label="Interaktivt satellitkort over Seest Bakke 93, 6000 Kolding">
+          <div id="tile-layer"></div>
+
+          <!-- Scaled floorplan overlay over Building 2 (7.88 x 7.98 m = 788 x 798 viewBox units) -->
+          <div id="map-plan-overlay" aria-label="Plantegning lagt oven på satellitfoto">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -24 788 798">
+              <!-- Outer halo for crisp contrast on dark/varied roof -->
+              <rect x="-24" y="-24" width="788" height="798" fill="#ffffff" fill-opacity="0.16" stroke="#ffffff" stroke-width="18" stroke-opacity="0.88"/>
+
+              <!-- Floor surfaces -->
+              <rect x="0" y="0" width="360" height="750" fill="#eef2f7" fill-opacity="0.90"/>
+              <rect x="375" y="0" width="365" height="750" fill="#f8fafc" fill-opacity="0.90"/>
+              <!-- Dark tile areas -->
+              <rect x="90" y="0" width="270" height="750" fill="#cbd5e1" fill-opacity="0.72"/>
+              <rect x="375" y="60" width="240" height="630" fill="#cbd5e1" fill-opacity="0.72"/>
+              <!-- Toilet floor -->
+              <rect x="0" y="0" width="205" height="175" fill="#e0f2fe" fill-opacity="0.92"/>
+              <!-- Unphotographed south zone of Rum 1 -->
+              <rect x="0" y="545" width="360" height="205" fill="#fef3c7" fill-opacity="0.62"/>
+              <line x1="0" y1="545" x2="360" y2="545" stroke="#b45309" stroke-width="6" stroke-dasharray="18,12"/>
+
+              <!-- Synced extra layer: Bar (foto 1) -->
+              <g id="ov-bar" style="display: none;">
+                <rect x="385" y="124" width="335" height="48" rx="4" fill="#fb923c" fill-opacity="0.88" stroke="#9a3412" stroke-width="5"/>
+                <rect x="658" y="6" width="58" height="54" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="4"/>
+              </g>
+
+              <!-- Synced extra layer: Workbenches & equipment -->
+              <g id="ov-workbenches" style="display: none;">
+                <rect x="225" y="6" width="128" height="46" fill="#cbd5e1" stroke="#334155" stroke-width="4"/>
+                <rect x="130" y="201" width="76" height="80" fill="#94a3b8" stroke="#1e293b" stroke-width="4"/>
+                <rect x="6" y="292" width="66" height="145" fill="#fbbf24" fill-opacity="0.92" stroke="#92400e" stroke-width="4"/>
+                <rect x="292" y="148" width="66" height="218" fill="#fbbf24" fill-opacity="0.92" stroke="#92400e" stroke-width="4"/>
+                <path d="M 455 6 L 734 6 L 734 218 L 682 218 L 682 58 L 455 58 Z" fill="#818cf8" fill-opacity="0.72" stroke="#312e81" stroke-width="5" stroke-dasharray="14,8"/>
+                <rect x="492" y="688" width="84" height="54" rx="14" fill="#60a5fa" stroke="#1e3a8a" stroke-width="4"/>
+              </g>
+
+              <!-- Steel beams & column -->
+              <line x1="215" y1="0" x2="215" y2="750" stroke="#475569" stroke-width="5" stroke-dasharray="18,12"/>
+              <line x1="480" y1="0" x2="480" y2="680" stroke="#0f172a" stroke-width="6" stroke-dasharray="18,12"/>
+              <rect x="470" y="670" width="20" height="20" fill="#0f172a"/>
+
+              <!-- Concrete step & Dantherm heater + shaft -->
+              <rect x="695" y="455" width="45" height="120" fill="#9ca3af" stroke="#374151" stroke-width="3"/>
+              <rect x="685" y="710" width="55" height="40" fill="#cbd5e1" stroke="#334155" stroke-width="3"/>
+              <rect x="585" y="685" width="65" height="65" rx="4" fill="#34d399" stroke="#065f46" stroke-width="6"/>
+              <line x1="650" y1="724" x2="685" y2="724" stroke="#334155" stroke-width="10"/>
+
+              <!-- Toilet fixtures -->
+              <rect x="4" y="62" width="20" height="46" rx="3" fill="#ffffff" stroke="#1e293b" stroke-width="3"/>
+              <ellipse cx="44" cy="85" rx="22" ry="16" fill="#ffffff" stroke="#1e293b" stroke-width="3"/>
+              <rect x="124" y="16" width="72" height="132" rx="6" fill="#bae6fd" fill-opacity="0.7" stroke="#0369a1" stroke-width="4" stroke-dasharray="10,6"/>
+
+              <!-- Outer & partition walls (high-contrast dark architectural fill) -->
+              <rect x="-24" y="-24" width="788" height="24" fill="#0f172a"/>
+              <rect x="-24" y="0" width="24" height="455" fill="#0f172a"/>
+              <rect x="-24" y="545" width="24" height="205" fill="#0f172a"/>
+              <rect x="740" y="0" width="24" height="110" fill="#0f172a"/>
+              <rect x="740" y="390" width="24" height="75" fill="#0f172a"/>
+              <rect x="740" y="565" width="24" height="185" fill="#0f172a"/>
+              <rect x="-24" y="750" width="124" height="24" fill="#0f172a"/>
+              <rect x="260" y="750" width="504" height="24" fill="#0f172a"/>
+              <rect x="360" y="0" width="15" height="440" fill="#0f172a"/>
+              <rect x="360" y="530" width="15" height="220" fill="#0f172a"/>
+              <rect x="205" y="0" width="10" height="185" fill="#334155"/>
+              <rect x="0" y="175" width="15" height="10" fill="#334155"/>
+              <rect x="95" y="175" width="110" height="10" fill="#334155"/>
+
+              <!-- Windows -->
+              <rect x="-24" y="455" width="24" height="90" fill="#38bdf8" stroke="#0f172a" stroke-width="3"/>
+              <rect x="740" y="110" width="24" height="280" fill="#38bdf8" stroke="#0f172a" stroke-width="3"/>
+              <rect x="740" y="201" width="24" height="6" fill="#0f172a"/>
+              <rect x="740" y="294" width="24" height="6" fill="#0f172a"/>
+
+              <!-- Door openings & arcs -->
+              <rect x="15" y="175" width="80" height="10" fill="#ffffff"/>
+              <line x1="95" y1="175" x2="95" y2="95" stroke="#0f172a" stroke-width="6"/>
+              <path d="M 15 175 A 80 80 0 0 1 95 95" fill="none" stroke="#334155" stroke-width="4" stroke-dasharray="10,7"/>
+
+              <rect x="360" y="440" width="15" height="90" fill="#ffffff"/>
+              <line x1="360" y1="530" x2="270" y2="530" stroke="#0f172a" stroke-width="7"/>
+              <path d="M 360 440 A 90 90 0 0 0 270 530" fill="none" stroke="#334155" stroke-width="4" stroke-dasharray="10,7"/>
+
+              <rect x="740" y="465" width="24" height="100" fill="#22c55e" stroke="#065f46" stroke-width="3"/>
+              <line x1="764" y1="565" x2="854" y2="565" stroke="#15803d" stroke-width="7"/>
+              <path d="M 764 475 A 90 90 0 0 1 854 565" fill="none" stroke="#15803d" stroke-width="4" stroke-dasharray="10,7"/>
+
+              <!-- Wide entrance (estimated) -->
+              <rect x="100" y="750" width="160" height="24" fill="#fb923c" stroke="#9a3412" stroke-width="4"/>
+
+              <!-- 400V CEE dots -->
+              <circle cx="348" cy="415" r="14" fill="#dc2626" stroke="#ffffff" stroke-width="4"/>
+              <circle cx="110" cy="200" r="14" fill="#dc2626" stroke="#ffffff" stroke-width="4"/>
+              <circle cx="726" cy="365" r="14" fill="#dc2626" stroke="#ffffff" stroke-width="4"/>
+              <circle cx="726" cy="445" r="14" fill="#dc2626" stroke="#ffffff" stroke-width="4"/>
+              <circle cx="389" cy="420" r="14" fill="#dc2626" stroke="#ffffff" stroke-width="4"/>
+
+              <!-- Counter-rotated horizontal text labels (updated dynamically in JS) -->
+              <g class="ov-text" data-cx="175" data-cy="350">
+                <rect x="85" y="308" width="180" height="84" rx="14" fill="#0f172a" fill-opacity="0.82" stroke="#ffffff" stroke-width="3"/>
+                <text x="175" y="346" font-size="38" font-weight="800" fill="#ffffff" text-anchor="middle">RUM 1</text>
+                <text x="175" y="378" font-size="24" font-weight="600" fill="#e2e8f0" text-anchor="middle">Værksted</text>
+              </g>
+              <g class="ov-text" data-cx="560" data-cy="355">
+                <rect x="466" y="313" width="188" height="84" rx="14" fill="#0f172a" fill-opacity="0.82" stroke="#ffffff" stroke-width="3"/>
+                <text x="560" y="351" font-size="38" font-weight="800" fill="#ffffff" text-anchor="middle">RUM 2</text>
+                <text x="560" y="383" font-size="24" font-weight="600" fill="#e2e8f0" text-anchor="middle">Lyst · 27 m²</text>
+              </g>
+              <g class="ov-text" data-cx="102" data-cy="95">
+                <rect x="40" y="68" width="124" height="52" rx="10" fill="#0369a1" fill-opacity="0.9" stroke="#ffffff" stroke-width="3"/>
+                <text x="102" y="103" font-size="28" font-weight="800" fill="#ffffff" text-anchor="middle">WC</text>
+              </g>
+              <g class="ov-text" data-cx="617" data-cy="650">
+                <rect x="545" y="628" width="144" height="44" rx="8" fill="#065f46" fill-opacity="0.92" stroke="#ffffff" stroke-width="2.5"/>
+                <text x="617" y="658" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle">Dantherm</text>
+              </g>
+              <g class="ov-text" data-cx="180" data-cy="816">
+                <rect x="92" y="794" width="176" height="44" rx="8" fill="#9a3412" fill-opacity="0.92" stroke="#ffffff" stroke-width="2.5"/>
+                <text x="180" y="824" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle">Indgang</text>
+              </g>
+              <g class="ov-text" data-cx="810" data-cy="315">
+                <rect x="742" y="293" width="136" height="44" rx="8" fill="#15803d" fill-opacity="0.92" stroke="#ffffff" stroke-width="2.5"/>
+                <text x="810" y="323" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle">Havedør</text>
+              </g>
+            </svg>
+          </div>
+
+          <div id="map-pin">
+            <div class="map-pin-label">Seest Bakke 93</div>
+            <div class="map-pin-dot"></div>
+          </div>
+          <div class="map-controls" role="group" aria-label="Kortkontroller">
+            <button type="button" class="map-ctrl-btn" id="map-zoom-in" title="Zoom ind" aria-label="Zoom ind">+</button>
+            <button type="button" class="map-ctrl-btn" id="map-zoom-out" title="Zoom ud" aria-label="Zoom ud">−</button>
+            <button type="button" class="map-ctrl-btn" id="map-recenter" title="Centrér på Seest Bakke 93" aria-label="Centrér på Seest Bakke 93">⌖</button>
+          </div>
+          <div id="map-badge">Zoom 21 · Satellit (hybrid) · © Google</div>
+          <div id="map-error" role="status">
+            <strong>Kunne ikke hente satellitfliser</strong>
+            Kontrollér din internetforbindelse, eller prøv en anden korttype øverst. Du kan også bruge knapperne herunder til at åbne Street View, Google Maps eller Skråfoto i ny fane.
+          </div>
+        </div>
       </div>
 
       <div class="outdoor-links">
@@ -899,29 +1300,241 @@
 
   <script>
     (function () {
-      var app = document.getElementById('app');
-      var iframe = document.getElementById('outdoor-iframe');
-      var mapLoaded = false;
-      var currentMapType = 'hybrid';
+      var HOME_LAT = 55.487225;
+      var HOME_LON = 9.453285;
+      var HOME_ZOOM = 21;
+      var PIN_LAT = 55.487305;
+      var PIN_LON = 9.453255;
 
-      var mapUrls = {
-        hybrid: 'https://maps.google.com/maps?q=55.48732,9.45324&t=h&z=20&ie=UTF8&iwloc=&output=embed',
-        satellite: 'https://maps.google.com/maps?q=55.48732,9.45324&t=k&z=20&ie=UTF8&iwloc=&output=embed',
-        roadmap: 'https://maps.google.com/maps?q=55.48732,9.45324&t=m&z=17&ie=UTF8&iwloc=&output=embed',
-        osm: 'https://www.openstreetmap.org/export/embed.html?bbox=9.4520,55.4866,9.4545,55.4880&layer=mapnik&marker=55.48732,9.45324'
+      var DEFAULT_OV_LAT = 55.487195;
+      var DEFAULT_OV_LON = 9.453288;
+      var DEFAULT_OV_DEG = 81;
+      var DEFAULT_OV_OPACITY = 84;
+      var PLAN_WIDTH_M = 7.88;
+      var PLAN_HEIGHT_M = 7.98;
+
+      var MIN_ZOOM = 14;
+      var MAX_ZOOM = 22;
+      var TILE_SIZE = 256;
+
+      var app = document.getElementById('app');
+      var mapEl = document.getElementById('tile-map');
+      var tileLayer = document.getElementById('tile-layer');
+      var overlayEl = document.getElementById('map-plan-overlay');
+      var pinEl = document.getElementById('map-pin');
+      var badgeEl = document.getElementById('map-badge');
+      var errorEl = document.getElementById('map-error');
+
+      var ovToggle = document.getElementById('ov-toggle');
+      var ovOpacityInput = document.getElementById('ov-opacity');
+      var ovOpacityVal = document.getElementById('ov-opacity-val');
+      var ovRotInput = document.getElementById('ov-rotation');
+      var ovRotVal = document.getElementById('ov-rotation-val');
+      var ovRot90Btn = document.getElementById('ov-rot90');
+      var ovMoveBtn = document.getElementById('ov-move-btn');
+      var ovResetBtn = document.getElementById('ov-reset-btn');
+      var ovBarEl = document.getElementById('ov-bar');
+      var ovWorkbenchesEl = document.getElementById('ov-workbenches');
+
+      var currentMode = 'plan';
+      var currentMapType = 'hybrid';
+      var centerLat = HOME_LAT;
+      var centerLon = HOME_LON;
+      var zoom = HOME_ZOOM;
+      var renderToken = 0;
+
+      var overlayVisible = true;
+      var overlayLat = DEFAULT_OV_LAT;
+      var overlayLon = DEFAULT_OV_LON;
+      var overlayDeg = DEFAULT_OV_DEG;
+      var overlayOpacity = DEFAULT_OV_OPACITY;
+      var moveOverlayMode = false;
+
+      var mapLayers = {
+        hybrid: {
+          label: 'Satellit (hybrid)',
+          attr: '© Google',
+          nativeMaxZoom: 20,
+          fallbackEsri: true,
+          url: function (z, tx, ty) {
+            return 'https://mt1.google.com/vt/lyrs=y&x=' + tx + '&y=' + ty + '&z=' + z;
+          }
+        },
+        satellite: {
+          label: 'Ren satellit',
+          attr: '© Google',
+          nativeMaxZoom: 20,
+          fallbackEsri: true,
+          url: function (z, tx, ty) {
+            return 'https://mt1.google.com/vt/lyrs=s&x=' + tx + '&y=' + ty + '&z=' + z;
+          }
+        },
+        esri: {
+          label: 'Esri Luftfoto',
+          attr: '© Esri, Maxar',
+          nativeMaxZoom: 19,
+          fallbackEsri: false,
+          url: function (z, tx, ty) {
+            return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + ty + '/' + tx;
+          }
+        },
+        carto: {
+          label: 'Vejkort & bygninger',
+          attr: '© OpenStreetMap, CARTO',
+          nativeMaxZoom: 19,
+          fallbackEsri: false,
+          url: function (z, tx, ty) {
+            return 'https://a.basemaps.cartocdn.com/rastertiles/voyager/' + z + '/' + tx + '/' + ty + '@2x.png';
+          }
+        }
       };
 
-      function loadMap(type) {
-        currentMapType = mapUrls[type] ? type : 'hybrid';
-        iframe.src = mapUrls[currentMapType];
-        mapLoaded = true;
+      function latLonToWorldPx(lat, lon, z) {
+        var scale = TILE_SIZE * Math.pow(2, z);
+        var x = ((lon + 180) / 360) * scale;
+        var latRad = lat * Math.PI / 180;
+        var sinLat = Math.max(-0.9999, Math.min(0.9999, Math.sin(latRad)));
+        var y = (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * scale;
+        return { x: x, y: y };
+      }
+
+      function worldPxToLatLon(x, y, z) {
+        var scale = TILE_SIZE * Math.pow(2, z);
+        var lon = (x / scale) * 360 - 180;
+        var n = Math.PI - (2 * Math.PI * y) / scale;
+        var lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+        return { lat: lat, lon: lon };
+      }
+
+      function updateOverlay(topLeftX, topLeftY) {
+        if (!overlayEl) { return; }
+        overlayEl.style.display = overlayVisible ? 'block' : 'none';
+        if (!overlayVisible) { return; }
+
+        var mPerPx = (156543.03392 * Math.cos(overlayLat * Math.PI / 180)) / Math.pow(2, zoom);
+        var pxPerM = 1 / mPerPx;
+        var wPx = PLAN_WIDTH_M * pxPerM;
+        var hPx = PLAN_HEIGHT_M * pxPerM;
+        var pos = latLonToWorldPx(overlayLat, overlayLon, zoom);
+
+        overlayEl.style.width = wPx.toFixed(2) + 'px';
+        overlayEl.style.height = hPx.toFixed(2) + 'px';
+        overlayEl.style.left = (pos.x - topLeftX - wPx / 2).toFixed(2) + 'px';
+        overlayEl.style.top = (pos.y - topLeftY - hPx / 2).toFixed(2) + 'px';
+        overlayEl.style.transform = 'rotate(' + overlayDeg + 'deg)';
+        overlayEl.style.opacity = (overlayOpacity / 100).toFixed(2);
+        overlayEl.classList.toggle('low-zoom', zoom <= 18);
+
+        overlayEl.querySelectorAll('.ov-text').forEach(function (g) {
+          var cx = g.getAttribute('data-cx');
+          var cy = g.getAttribute('data-cy');
+          g.setAttribute('transform', 'rotate(' + (-overlayDeg) + ' ' + cx + ' ' + cy + ')');
+        });
+      }
+
+      function renderMap() {
+        if (!mapEl || (currentMode !== 'satellite' && currentMode !== 'split')) {
+          return;
+        }
+        var w = mapEl.clientWidth;
+        var h = mapEl.clientHeight;
+        if (w <= 0 || h <= 0) {
+          return;
+        }
+
+        var cfg = mapLayers[currentMapType] || mapLayers.hybrid;
+        if (zoom > MAX_ZOOM) { zoom = MAX_ZOOM; }
+        if (zoom < MIN_ZOOM) { zoom = MIN_ZOOM; }
+
+        var tileZ = Math.min(zoom, cfg.nativeMaxZoom);
+        var overzoomFactor = Math.pow(2, zoom - tileZ);
+        var drawTileSize = TILE_SIZE * overzoomFactor;
+        var maxTile = Math.pow(2, tileZ);
+
+        var centerPx = latLonToWorldPx(centerLat, centerLon, zoom);
+        var topLeftX = centerPx.x - w / 2;
+        var topLeftY = centerPx.y - h / 2;
+
+        var startTX = Math.floor(topLeftX / drawTileSize);
+        var endTX = Math.floor((topLeftX + w - 1) / drawTileSize);
+        var startTY = Math.floor(topLeftY / drawTileSize);
+        var endTY = Math.floor((topLeftY + h - 1) / drawTileSize);
+
+        var thisToken = ++renderToken;
+        var totalTiles = 0;
+        var failedTiles = 0;
+        var loadedAny = false;
+        var fallbackUsed = false;
+        errorEl.classList.remove('visible');
+
+        var frag = document.createDocumentFragment();
+        for (var ty = startTY; ty <= endTY; ty++) {
+          if (ty < 0 || ty >= maxTile) { continue; }
+          for (var tx = startTX; tx <= endTX; tx++) {
+            var wrappedTX = ((tx % maxTile) + maxTile) % maxTile;
+            var img = document.createElement('img');
+            img.className = 'map-tile';
+            img.alt = '';
+            img.draggable = false;
+            img.style.width = Math.ceil(drawTileSize) + 'px';
+            img.style.height = Math.ceil(drawTileSize) + 'px';
+            img.style.left = Math.round(tx * drawTileSize - topLeftX) + 'px';
+            img.style.top = Math.round(ty * drawTileSize - topLeftY) + 'px';
+            totalTiles++;
+
+            (function (el, tX, tY, tZ) {
+              el.addEventListener('load', function () {
+                if (thisToken !== renderToken) { return; }
+                loadedAny = true;
+                errorEl.classList.remove('visible');
+              });
+              el.addEventListener('error', function () {
+                if (thisToken !== renderToken) { return; }
+                if (cfg.fallbackEsri && tZ <= 19 && el.getAttribute('data-fallback') !== '1') {
+                  el.setAttribute('data-fallback', '1');
+                  fallbackUsed = true;
+                  el.src = mapLayers.esri.url(tZ, tX, tY);
+                  badgeEl.textContent = 'Zoom ' + zoom + ' · Esri Luftfoto (fallback) · © Esri, Maxar';
+                  return;
+                }
+                failedTiles++;
+                if (!loadedAny && failedTiles >= totalTiles && totalTiles > 0) {
+                  errorEl.classList.add('visible');
+                }
+              });
+            })(img, wrappedTX, ty, tileZ);
+
+            img.src = cfg.url(tileZ, wrappedTX, ty);
+            frag.appendChild(img);
+          }
+        }
+
+        tileLayer.innerHTML = '';
+        tileLayer.appendChild(frag);
+
+        updateOverlay(topLeftX, topLeftY);
+
+        var pinPx = latLonToWorldPx(PIN_LAT, PIN_LON, zoom);
+        pinEl.style.left = Math.round(pinPx.x - topLeftX) + 'px';
+        pinEl.style.top = Math.round(pinPx.y - topLeftY) + 'px';
+
+        if (!fallbackUsed) {
+          var ozNote = (zoom > cfg.nativeMaxZoom) ? ' (forstørret)' : '';
+          badgeEl.textContent = 'Zoom ' + zoom + ozNote + ' · ' + cfg.label + ' · ' + cfg.attr;
+        }
+      }
+
+      function selectMapType(type) {
+        currentMapType = mapLayers[type] ? type : 'hybrid';
         document.querySelectorAll('.map-type-btn').forEach(function (btn) {
           btn.classList.toggle('active', btn.getAttribute('data-map-type') === currentMapType);
         });
+        renderMap();
       }
 
       function setMode(mode, updateHash) {
         var validMode = (mode === 'satellite' || mode === 'split') ? mode : 'plan';
+        currentMode = validMode;
         app.classList.remove('mode-plan', 'mode-satellite', 'mode-split');
         app.classList.add('mode-' + validMode);
         document.querySelectorAll('.view-btn').forEach(function (btn) {
@@ -929,13 +1542,151 @@
           btn.classList.toggle('active', isActive);
           btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
         });
-        if ((validMode === 'satellite' || validMode === 'split') && !mapLoaded) {
-          loadMap(currentMapType);
+        if (validMode === 'satellite' || validMode === 'split') {
+          renderMap();
         }
         if (updateHash && history.replaceState) {
           history.replaceState(null, '', validMode === 'plan' ? window.location.pathname + window.location.search : '#' + validMode);
         }
       }
+
+      // Overlay toolbar controls
+      if (ovToggle) {
+        ovToggle.addEventListener('change', function () {
+          overlayVisible = ovToggle.checked;
+          renderMap();
+        });
+      }
+      if (ovOpacityInput) {
+        ovOpacityInput.addEventListener('input', function () {
+          overlayOpacity = parseInt(ovOpacityInput.value, 10) || DEFAULT_OV_OPACITY;
+          ovOpacityVal.textContent = overlayOpacity + '%';
+          renderMap();
+        });
+      }
+      if (ovRotInput) {
+        ovRotInput.addEventListener('input', function () {
+          overlayDeg = parseInt(ovRotInput.value, 10) || 0;
+          ovRotVal.textContent = overlayDeg + '°';
+          renderMap();
+        });
+      }
+      if (ovRot90Btn) {
+        ovRot90Btn.addEventListener('click', function () {
+          overlayDeg += 90;
+          if (overlayDeg > 180) { overlayDeg -= 360; }
+          ovRotInput.value = overlayDeg;
+          ovRotVal.textContent = overlayDeg + '°';
+          renderMap();
+        });
+      }
+      if (ovMoveBtn) {
+        ovMoveBtn.addEventListener('click', function () {
+          moveOverlayMode = !moveOverlayMode;
+          ovMoveBtn.classList.toggle('active', moveOverlayMode);
+          ovMoveBtn.textContent = moveOverlayMode ? '✓ Flytter plantegning' : '✋ Flyt plantegning';
+          mapEl.classList.toggle('move-overlay-mode', moveOverlayMode);
+          overlayEl.classList.toggle('move-mode', moveOverlayMode);
+        });
+      }
+      if (ovResetBtn) {
+        ovResetBtn.addEventListener('click', function () {
+          overlayLat = DEFAULT_OV_LAT;
+          overlayLon = DEFAULT_OV_LON;
+          overlayDeg = DEFAULT_OV_DEG;
+          overlayOpacity = DEFAULT_OV_OPACITY;
+          overlayVisible = true;
+          moveOverlayMode = false;
+          ovToggle.checked = true;
+          ovOpacityInput.value = overlayOpacity;
+          ovOpacityVal.textContent = overlayOpacity + '%';
+          ovRotInput.value = overlayDeg;
+          ovRotVal.textContent = overlayDeg + '°';
+          ovMoveBtn.classList.remove('active');
+          ovMoveBtn.textContent = '✋ Flyt plantegning';
+          mapEl.classList.remove('move-overlay-mode');
+          overlayEl.classList.remove('move-mode');
+          centerLat = HOME_LAT;
+          centerLon = HOME_LON;
+          zoom = HOME_ZOOM;
+          renderMap();
+        });
+      }
+
+      // Pointer drag (either pan map OR move floorplan overlay)
+      var dragging = false;
+      var dragStartX = 0;
+      var dragStartY = 0;
+      var dragOriginWorld = null;
+
+      mapEl.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('.map-controls')) { return; }
+        dragging = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        if (moveOverlayMode && overlayVisible) {
+          dragOriginWorld = latLonToWorldPx(overlayLat, overlayLon, zoom);
+        } else {
+          dragOriginWorld = latLonToWorldPx(centerLat, centerLon, zoom);
+          mapEl.classList.add('dragging');
+        }
+        if (mapEl.setPointerCapture) {
+          try { mapEl.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      });
+
+      mapEl.addEventListener('pointermove', function (e) {
+        if (!dragging || !dragOriginWorld) { return; }
+        var dx = e.clientX - dragStartX;
+        var dy = e.clientY - dragStartY;
+        if (moveOverlayMode && overlayVisible) {
+          var nextOv = worldPxToLatLon(dragOriginWorld.x + dx, dragOriginWorld.y + dy, zoom);
+          overlayLat = nextOv.lat;
+          overlayLon = nextOv.lon;
+        } else {
+          var next = worldPxToLatLon(dragOriginWorld.x - dx, dragOriginWorld.y - dy, zoom);
+          centerLat = next.lat;
+          centerLon = next.lon;
+        }
+        renderMap();
+      });
+
+      function endDrag() {
+        dragging = false;
+        dragOriginWorld = null;
+        mapEl.classList.remove('dragging');
+      }
+      mapEl.addEventListener('pointerup', endDrag);
+      mapEl.addEventListener('pointercancel', endDrag);
+
+      // Mouse wheel zoom
+      mapEl.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        var delta = e.deltaY < 0 ? 1 : -1;
+        var nextZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom + delta));
+        if (nextZoom !== zoom) {
+          zoom = nextZoom;
+          renderMap();
+        }
+      }, { passive: false });
+
+      // Control buttons
+      document.getElementById('map-zoom-in').addEventListener('click', function () {
+        if (zoom < MAX_ZOOM) { zoom++; renderMap(); }
+      });
+      document.getElementById('map-zoom-out').addEventListener('click', function () {
+        if (zoom > MIN_ZOOM) { zoom--; renderMap(); }
+      });
+      document.getElementById('map-recenter').addEventListener('click', function () {
+        centerLat = HOME_LAT;
+        centerLon = HOME_LON;
+        zoom = HOME_ZOOM;
+        renderMap();
+      });
+
+      window.addEventListener('resize', function () {
+        renderMap();
+      });
 
       document.querySelectorAll('.view-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -945,7 +1696,7 @@
 
       document.querySelectorAll('.map-type-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          loadMap(btn.getAttribute('data-map-type'));
+          selectMapType(btn.getAttribute('data-map-type'));
         });
       });
 
@@ -955,6 +1706,13 @@
           var el = document.getElementById(layerId);
           if (el) {
             el.style.display = checkbox.checked ? '' : 'none';
+          }
+          // Sync optional layers into satellite floorplan overlay
+          if (layerId === 'layer-old-bar' && ovBarEl) {
+            ovBarEl.style.display = checkbox.checked ? '' : 'none';
+          }
+          if (layerId === 'layer-workbenches' && ovWorkbenchesEl) {
+            ovWorkbenchesEl.style.display = checkbox.checked ? '' : 'none';
           }
           var label = checkbox.closest('label.toggle');
           if (label) {
