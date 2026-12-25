@@ -352,7 +352,7 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.06;
+      renderer.toneMappingExposure = 0.98;
       viewport.appendChild(renderer.domElement);
 
       /* ================= LIGHTING ================= */
@@ -751,14 +751,18 @@
       addBox(danthermGroup, 0.675, 0.70, 0.22, 0.48, 5.97, 6.38, matSteelDark, false, false);
       // Flue pipe & shaft in SW corner (X=0..0.40, Z=6.85..7.40)
       addBox(danthermGroup, 0, 0.40, 0, 2.52, 6.85, 7.40, matWallWhite);
-      var flue = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.85, 16), matSteelDark);
+      var flueV = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.34, 16), matSteelDark);
+      flueV.position.set(0.24, 2.03, 6.18);
+      flueV.castShadow = true;
+      danthermGroup.add(flueV);
+      var flue = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.78, 16), matSteelDark);
       flue.rotation.x = Math.PI / 2;
-      flue.position.set(0.24, 1.98, 6.52);
+      flue.position.set(0.24, 2.16, 6.53);
       flue.castShadow = true;
       danthermGroup.add(flue);
-      var flueV = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.62, 16), matSteelDark);
-      flueV.position.set(0.36, 2.20, 6.18);
-      danthermGroup.add(flueV);
+      var flueElbow = new THREE.Mesh(new THREE.SphereGeometry(0.076, 14, 12), matSteelDark);
+      flueElbow.position.set(0.24, 2.16, 6.18);
+      danthermGroup.add(flueElbow);
       buildingGroup.add(danthermGroup);
 
       /* ================= TECHNICAL LAYER (BEAMS, COLUMN, 400V, LIGHTS) ================= */
@@ -959,23 +963,23 @@
       // Wooden garden fence east & south-east (visible through 3-fags window in photo 5!)
       addBox(envGroup, ROOM_W + 2.4, ROOM_W + 2.52, -0.14, 1.78, 1.8, ROOM_D + 4.8, matFence);
       addBox(envGroup, ROOM_W + 0.4, ROOM_W + 2.52, -0.14, 1.78, ROOM_D + 4.68, ROOM_D + 4.80, matFence);
-      // Simple stylized garden tree in SE corner
+      // Simple stylized garden tree positioned clear of hero camera sightline
       var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.20, 2.2, 10), new THREE.MeshStandardMaterial({ color: 0x6b4f35, roughness: 0.95 }));
-      trunk.position.set(10.6, 0.95, 11.4);
+      trunk.position.set(-2.2, 0.95, 11.4);
       trunk.castShadow = true;
       envGroup.add(trunk);
       var canopy = new THREE.Mesh(new THREE.SphereGeometry(1.65, 16, 12), new THREE.MeshStandardMaterial({ color: 0x4d7c3f, roughness: 0.9 }));
-      canopy.position.set(10.6, 3.0, 11.4);
+      canopy.position.set(-2.2, 3.0, 11.4);
       canopy.castShadow = true;
       envGroup.add(canopy);
 
       /* ================= CAMERA PRESETS & SMOOTH ORBIT CONTROLS ================= */
       var presets = {
-        hero: { pos: new THREE.Vector3(12.8, 9.2, 14.2), target: new THREE.Vector3(3.6, 0.6, 3.8) },
-        nw:   { pos: new THREE.Vector3(-6.2, 7.6, -5.8), target: new THREE.Vector3(3.7, 0.7, 3.6) },
+        hero: { pos: new THREE.Vector3(11.6, 9.6, 15.6), target: new THREE.Vector3(4.5, 0.45, 3.7) },
+        nw:   { pos: new THREE.Vector3(-6.2, 7.8, -6.2), target: new THREE.Vector3(4.2, 0.65, 3.7) },
         rum1: { pos: new THREE.Vector3(0.65, 1.65, 1.90), target: new THREE.Vector3(5.6, 1.15, 2.15) },
         rum2: { pos: new THREE.Vector3(1.15, 1.65, 5.10), target: new THREE.Vector3(6.6, 1.15, 5.65) },
-        top:  { pos: new THREE.Vector3(3.75, 17.5, 3.95), target: new THREE.Vector3(3.75, 0.0, 3.70) }
+        top:  { pos: new THREE.Vector3(4.35, 17.8, 4.10), target: new THREE.Vector3(4.35, 0.0, 3.70) }
       };
 
       var spherical = new THREE.Spherical();
