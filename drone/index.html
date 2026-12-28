@@ -199,6 +199,48 @@
       </div>
       <div class="hourly-strip" id="hourly-strip" role="listbox" aria-label="Time-for-time prognose"></div>
       <div class="hour-detail-card" id="hour-detail-card" hidden></div>
+
+      <div class="alert-card" id="alert-card" aria-label="Notifikationer og påmindelse">
+        <div class="alert-head">
+          <div class="alert-title-wrap">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <h4 class="alert-title">Giv besked ved dronevejr</h4>
+          </div>
+          <span class="alert-status-pill" id="alert-status-pill">Slået fra</span>
+        </div>
+
+        <button type="button" class="ics-btn" id="ics-reminder-btn" disabled>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <span id="ics-reminder-label">Finder næste flyvevindue…</span>
+        </button>
+        <p class="alert-hint">Opretter en kalenderpåmindelse 15 min. før start i iPhone Kalender – virker direkte fra Safari, også når skærmen er låst.</p>
+
+        <div class="alert-divider" aria-hidden="true"></div>
+
+        <div class="alert-threshold-row" role="radiogroup" aria-label="Hvornår vil du have besked?" id="alert-threshold">
+          <button type="button" class="alert-seg-btn active" role="radio" aria-checked="true" data-level="good">Kun grønt</button>
+          <button type="button" class="alert-seg-btn" role="radio" aria-checked="false" data-level="caution">Også gult (dagslys)</button>
+        </div>
+
+        <div class="notify-row">
+          <button type="button" class="notify-btn" id="notify-toggle-btn">Aktivér live notifikation</button>
+          <button type="button" class="notify-test-btn" id="notify-test-btn" hidden>Test</button>
+        </div>
+
+        <div class="alert-ios-hint" id="alert-ios-hint" hidden>
+          På iPhone kræver Safari-notifikationer HTTPS og at siden er føjet til hjemmeskærmen (<em>Del → Føj til hjemmeskærm</em>). Brug kalenderpåmindelsen ovenfor direkte i Safari.
+        </div>
+
+        <p class="alert-hint" id="alert-bg-note">Live notifikation tjekker automatisk hvert 15. min., mens appen er åben. (Bagvedliggende push på låst skærm kræver en lille server/Cloudflare Worker, som <code>sw.js</code> er forberedt til.)</p>
+      </div>
     </section>
 
     <section class="section-block" aria-labelledby="metrics-heading">

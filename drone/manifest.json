@@ -3,6 +3,8 @@
   "short_name": "DroneVejr",
   "description": "Tjek hurtigt på mobilen, om det er sikkert dronevejr i din by.",
   "lang": "da",
+  "id": "./",
+  "scope": "./",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",

@@ -5,6 +5,7 @@
     city: 'dronevejr_city',
     setup: 'dronevejr_setup',
     recent: 'dronevejr_recent',
+    alerts: 'dronevejr_alerts',
   };
 
   const DEFAULT_CITY = {
@@ -112,11 +113,16 @@
   const state = {
     city: loadSavedCity() || DEFAULT_CITY,
     setup: loadSavedSetup(),
+    alerts: loadSavedAlerts(),
     recentCities: loadRecentCities(),
     weatherData: null,
     kpData: null,
     hourlyEvaluations: [],
+    bestWindow: null,
+    currentEval: null,
     selectedHourIdx: 0,
+    swRegistration: null,
+    alertTimer: null,
     fetchAbortController: null,
     searchDebounceTimer: null,
     searchAbortController: null,
@@ -159,6 +165,13 @@
     metricsCityTime: document.getElementById('metrics-city-time'),
     metricsGrid: document.getElementById('metrics-grid'),
     setupSection: document.getElementById('setup-section'),
+    alertStatusPill: document.getElementById('alert-status-pill'),
+    icsReminderBtn: document.getElementById('ics-reminder-btn'),
+    icsReminderLabel: document.getElementById('ics-reminder-label'),
+    alertThreshold: document.getElementById('alert-threshold'),
+    notifyToggleBtn: document.getElementById('notify-toggle-btn'),
+    notifyTestBtn: document.getElementById('notify-test-btn'),
+    alertIosHint: document.getElementById('alert-ios-hint'),
   };
 
   // --- Formatting & math helpers ---
@@ -441,6 +454,42 @@
       // Ignore storage errors
     }
     return { ...DEFAULT_SETUP };
+  }
+
+  function loadSavedAlerts() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.alerts);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          return {
+            enabled: Boolean(parsed.enabled),
+            minLevel: parsed.minLevel === 'caution' ? 'caution' : 'good',
+            lastNotifiedKey: typeof parsed.lastNotifiedKey === 'string' ? parsed.lastNotifiedKey : '',
+          };
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return { enabled: false, minLevel: 'good', lastNotifiedKey: '' };
+  }
+
+  function saveAlerts() {
+    try {
+      localStorage.setItem(STORAGE_KEYS.alerts, JSON.stringify(state.alerts));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function isIosDevice() {
+    const ua = navigator.userAgent || '';
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  function isStandalonePwa() {
+    return window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true;
   }
 
   function saveSetup() {
@@ -830,7 +879,7 @@
 
   function findBestFlightWindow(evaluations) {
     if (!evaluations.length) {
-      return { level: 'unknown', text: 'Ingen prognosedata' };
+      return { level: 'unknown', text: 'Ingen prognosedata', run: null };
     }
 
     const findFirstRun = (predicate) => {
@@ -846,40 +895,310 @@
       return null;
     };
 
-    const formatRange = (run, prefix) => {
+    const buildWindow = (level, run, prefix, labelPrefix) => {
       const startItem = evaluations[run.start];
       const endItem = evaluations[run.end];
       const firstDate = extractDatePart(evaluations[0].snapshot.time);
       const startDate = extractDatePart(startItem.snapshot.time);
       const startTime = extractHourPart(startItem.snapshot.time);
-
-      // End time is +1 hour from the last hour card (or '00:00' / next hour label)
       const endHourNum = (parseInt(extractHourPart(endItem.snapshot.time).slice(0, 2), 10) + 1) % 24;
       const endTime = `${String(endHourNum).padStart(2, '0')}:00`;
+      const isTomorrow = Boolean(startDate && firstDate && startDate !== firstDate);
 
-      const isTomorrow = startDate && firstDate && startDate !== firstDate;
-      if (run.start === 0) {
-        return `${prefix}Nu – ${endTime}`;
-      }
-      return `${prefix}${isTomorrow ? 'I morgen ' : ''}${startTime} – ${endTime}`;
+      const startLabel = run.start === 0
+        ? 'Nu'
+        : `${isTomorrow ? 'I morgen ' : ''}${startTime}`;
+      const rangeText = run.start === 0
+        ? `Nu – ${endTime}`
+        : `${isTomorrow ? 'I morgen ' : ''}${startTime} – ${endTime}`;
+
+      const slice = evaluations.slice(run.start, run.end + 1);
+      const avgWind = slice.reduce((acc, ev) => acc + ev.altWind.windAtAlt, 0) / slice.length;
+      const maxGust = slice.reduce((acc, ev) => Math.max(acc, ev.altWind.gustAtAlt), 0);
+
+      return {
+        level,
+        text: `${labelPrefix}${prefix}${rangeText}`,
+        rangeText,
+        startLabel,
+        run,
+        startIso: startItem.snapshot.time,
+        endBaseIso: endItem.snapshot.time,
+        avgWind,
+        maxGust,
+      };
     };
 
     const goodRun = findFirstRun((ev) => ev.level === 'good');
     if (goodRun) {
-      return { level: 'good', text: `Bedst: ${formatRange(goodRun, '')}` };
+      return buildWindow('good', goodRun, '', 'Bedst: ');
     }
 
     const daylightCautionRun = findFirstRun((ev) => ev.level === 'caution' && ev.snapshot.isDay === 1);
     if (daylightCautionRun) {
-      return { level: 'caution', text: formatRange(daylightCautionRun, 'Omtanke: ') };
+      return buildWindow('caution', daylightCautionRun, '', 'Omtanke: ');
     }
 
     const anyCautionRun = findFirstRun((ev) => ev.level === 'caution');
     if (anyCautionRun) {
-      return { level: 'caution', text: formatRange(anyCautionRun, 'Omtanke: ') };
+      return buildWindow('caution', anyCautionRun, '', 'Omtanke: ');
     }
 
-    return { level: 'bad', text: 'Ingen gode vinduer (24t)' };
+    return { level: 'bad', text: 'Ingen gode vinduer (24t)', run: null };
+  }
+
+  // --- Calendar (.ics) & Notifications ---
+
+  function parseLocalIsoToUtcMs(isoStr, utcOffsetSeconds = 0) {
+    if (typeof isoStr !== 'string' || isoStr.length < 16) return NaN;
+    const year = Number(isoStr.slice(0, 4));
+    const month = Number(isoStr.slice(5, 7));
+    const day = Number(isoStr.slice(8, 10));
+    const hour = Number(isoStr.slice(11, 13));
+    const minute = Number(isoStr.slice(14, 16));
+    if (![year, month, day, hour, minute].every(Number.isFinite)) return NaN;
+    return Date.UTC(year, month - 1, day, hour, minute, 0) - utcOffsetSeconds * 1000;
+  }
+
+  function formatUtcIcsStamp(ms) {
+    const d = new Date(ms);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
+  }
+
+  function escapeIcsText(text) {
+    return String(text || '')
+      .replace(/\\/g, '\\\\')
+      .replace(/;/g, '\\;')
+      .replace(/,/g, '\\,')
+      .replace(/\r?\n/g, '\\n');
+  }
+
+  function downloadIcsReminder() {
+    const win = state.bestWindow;
+    if (!win || !win.run || !state.weatherData) return;
+
+    const offsetSec = Number.isFinite(state.weatherData.utc_offset_seconds)
+      ? state.weatherData.utc_offset_seconds
+      : 0;
+    const startMs = parseLocalIsoToUtcMs(win.startIso, offsetSec);
+    const endBaseMs = parseLocalIsoToUtcMs(win.endBaseIso, offsetSec);
+    if (!Number.isFinite(startMs) || !Number.isFinite(endBaseMs)) return;
+
+    const endMs = endBaseMs + 3600 * 1000;
+    const cfg = getActiveDroneConfig();
+    const alt = clamp(state.setup.altitudeM, 10, 120);
+    const statusLabel = win.level === 'good' ? 'Godt dronevejr' : 'Flyv med omtanke';
+    const summary = `DroneVejr: ${statusLabel} i ${state.city.name}`;
+    const desc = [
+      `Drone: ${cfg.name} (${alt} m højde)`,
+      `Vind (est.): ${fmtMs(win.avgWind)} · Stød op til ${fmtMs(win.maxGust)}`,
+      `Vindue: ${win.rangeText}`,
+      'Husk at tjekke zoner på https://www.droneluftrum.dk/ før takeoff.',
+    ].join('\n');
+
+    const uid = `dronevejr-${startMs}-${Math.random().toString(36).slice(2, 8)}@dronevejr.local`;
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//DroneVejr//DA',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'BEGIN:VEVENT',
+      `UID:${uid}`,
+      `DTSTAMP:${formatUtcIcsStamp(Date.now())}`,
+      `DTSTART:${formatUtcIcsStamp(startMs)}`,
+      `DTEND:${formatUtcIcsStamp(endMs)}`,
+      `SUMMARY:${escapeIcsText(summary)}`,
+      `LOCATION:${escapeIcsText(state.city.name)}`,
+      `DESCRIPTION:${escapeIcsText(desc)}`,
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:Snart flyvevindue ifølge DroneVejr',
+      'TRIGGER:-PT15M',
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ];
+
+    const blob = new Blob([`${lines.join('\r\n')}\r\n`], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const safeCity = state.city.name.toLowerCase().replace(/[^a-z0-9æøå]+/gi, '-').replace(/^-|-$/g, '') || 'by';
+    a.href = url;
+    a.download = `dronevejr-${safeCity}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showNotice(`Kalenderpåmindelse klar til ${win.startLabel} (alarm 15 min. før).`);
+  }
+
+  async function sendLocalNotification(title, body) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+    const options = {
+      body,
+      icon: './icon.svg',
+      badge: './icon.svg',
+      tag: 'dronevejr-alert',
+      data: { url: './' },
+    };
+
+    try {
+      if (state.swRegistration?.showNotification) {
+        await state.swRegistration.showNotification(title, options);
+        return true;
+      }
+      new Notification(title, options);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function conditionMatchesAlert(ev) {
+    if (!ev) return false;
+    if (state.alerts.minLevel === 'good') return ev.level === 'good';
+    return ev.level === 'good' || (ev.level === 'caution' && ev.snapshot.isDay === 1);
+  }
+
+  function maybeTriggerLiveNotification(currentEval) {
+    if (!state.alerts.enabled || !currentEval) return;
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    if (!conditionMatchesAlert(currentEval)) return;
+
+    const datePart = extractDatePart(currentEval.snapshot.time);
+    const dedupeKey = `${state.city.name}|${datePart}|${currentEval.level}|${state.setup.presetId}|${state.setup.altitudeM}`;
+    if (state.alerts.lastNotifiedKey === dedupeKey) return;
+
+    const cfg = getActiveDroneConfig();
+    const title = currentEval.level === 'good'
+      ? `Godt dronevejr i ${state.city.name}!`
+      : `Flyvevindue (omtanke) i ${state.city.name}`;
+    const body = `${cfg.name} (${state.setup.altitudeM} m) · Vind ${fmtMs(currentEval.altWind.windAtAlt)}, stød ${fmtMs(currentEval.altWind.gustAtAlt)}`;
+
+    state.alerts.lastNotifiedKey = dedupeKey;
+    saveAlerts();
+    sendLocalNotification(title, body);
+  }
+
+  function syncAlertPollingTimer() {
+    if (state.alertTimer) {
+      clearInterval(state.alertTimer);
+      state.alertTimer = null;
+    }
+    if (state.alerts.enabled && 'Notification' in window && Notification.permission === 'granted') {
+      state.alertTimer = setInterval(() => {
+        loadWeatherForCity(state.city, { silentNotice: true });
+      }, 15 * 60 * 1000);
+    }
+  }
+
+  function renderAlertCard() {
+    const win = state.bestWindow;
+    if (win && win.run) {
+      els.icsReminderBtn.disabled = false;
+      els.icsReminderLabel.textContent = `Tilføj iPhone-påmindelse (${win.startLabel})`;
+    } else {
+      els.icsReminderBtn.disabled = true;
+      els.icsReminderLabel.textContent = 'Intet flyvevindue de næste 24t';
+    }
+
+    const thresholdBtns = els.alertThreshold.querySelectorAll('.alert-seg-btn');
+    for (const btn of thresholdBtns) {
+      const active = btn.dataset.level === state.alerts.minLevel;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-checked', String(active));
+    }
+
+    const iosTab = isIosDevice() && !isStandalonePwa();
+    els.alertIosHint.hidden = !iosTab;
+
+    const hasApi = 'Notification' in window;
+    const isPermitted = hasApi && Notification.permission === 'granted';
+    const isActive = state.alerts.enabled && isPermitted;
+
+    els.alertStatusPill.textContent = isActive ? 'Aktiv' : 'Slået fra';
+    els.alertStatusPill.classList.toggle('active', isActive);
+    els.notifyToggleBtn.classList.toggle('active', isActive);
+    els.notifyToggleBtn.textContent = isActive ? 'Live notifikation er slået til' : 'Aktivér live notifikation';
+    els.notifyTestBtn.hidden = !isActive;
+  }
+
+  async function handleToggleNotifications() {
+    if (state.alerts.enabled) {
+      state.alerts.enabled = false;
+      saveAlerts();
+      syncAlertPollingTimer();
+      renderAlertCard();
+      showNotice('Live notifikationer er slået fra.');
+      return;
+    }
+
+    if (!('Notification' in window)) {
+      if (isIosDevice() && !isStandalonePwa()) {
+        showNotice('På iPhone skal du først trykke Del → Føj til hjemmeskærm (over HTTPS) for at slå notifikationer til.', 'warning');
+      } else {
+        showNotice('Din browser understøtter ikke notifikationer. Brug kalenderpåmindelsen ovenfor i stedet.', 'warning');
+      }
+      return;
+    }
+
+    if (Notification.permission === 'denied') {
+      showNotice('Notifikationer er blokeret for denne side. Tillad dem i browser-/iPhone-indstillinger.', 'warning');
+      return;
+    }
+
+    let permission = Notification.permission;
+    if (permission === 'default') {
+      try {
+        permission = await Notification.requestPermission();
+      } catch {
+        permission = 'denied';
+      }
+    }
+
+    if (permission !== 'granted') {
+      showNotice('Tilladelse til notifikationer blev ikke givet. Brug kalenderpåmindelsen i stedet.', 'warning');
+      return;
+    }
+
+    state.alerts.enabled = true;
+    state.alerts.lastNotifiedKey = '';
+    saveAlerts();
+    syncAlertPollingTimer();
+    renderAlertCard();
+
+    const cfg = getActiveDroneConfig();
+    await sendLocalNotification(
+      'DroneVejr-varsling aktiv',
+      `Du får besked, når det passer til ${cfg.name} i ${state.city.name}.`
+    );
+    showNotice('Live notifikationer er slået til.');
+  }
+
+  async function handleTestNotification() {
+    const ev = state.currentEval;
+    const cfg = getActiveDroneConfig();
+    const verdict = ev ? ev.title : 'Test';
+    const windText = ev ? ` · Vind ${fmtMs(ev.altWind.windAtAlt)}` : '';
+    const ok = await sendLocalNotification(
+      `DroneVejr (test): ${verdict}`,
+      `${state.city.name} · ${cfg.name} (${state.setup.altitudeM} m)${windText}`
+    );
+    if (!ok) {
+      showNotice('Kunne ikke sende test-notifikation. Tjek tilladelser i browseren.', 'warning');
+    }
+  }
+
+  async function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+    try {
+      state.swRegistration = await navigator.serviceWorker.register('./sw.js');
+    } catch {
+      // Service worker registration is optional
+    }
   }
 
   // --- Rendering ---
@@ -991,11 +1310,10 @@
     }
   }
 
-  function renderHourlyStrip(evaluations) {
+  function renderHourlyStrip(evaluations, bestWindow) {
     els.hourlyStrip.textContent = '';
     const firstDate = evaluations[0] ? extractDatePart(evaluations[0].snapshot.time) : '';
 
-    const bestWindow = findBestFlightWindow(evaluations);
     els.bestWindowPill.textContent = bestWindow.text;
     els.bestWindowPill.dataset.level = bestWindow.level;
 
@@ -1237,13 +1555,17 @@
     }
 
     state.hourlyEvaluations = hourlyEvals;
+    state.currentEval = currentEval;
+    state.bestWindow = findBestFlightWindow(hourlyEvals);
     if (state.selectedHourIdx >= hourlyEvals.length) state.selectedHourIdx = 0;
 
     renderSetupControls(currentEval.altWind.windAtAlt);
     renderChips();
     renderHero(currentEval, limits);
-    renderHourlyStrip(hourlyEvals);
+    renderHourlyStrip(hourlyEvals, state.bestWindow);
+    renderAlertCard();
     renderMetrics(currentEval, limits, state.weatherData);
+    maybeTriggerLiveNotification(currentEval);
   }
 
   // --- Data Loading ---
@@ -1542,6 +1864,22 @@
     els.heroProfileTag.addEventListener('click', () => {
       els.setupSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
+
+    els.icsReminderBtn.addEventListener('click', downloadIcsReminder);
+
+    els.alertThreshold.addEventListener('click', (e) => {
+      const btn = e.target.closest('.alert-seg-btn');
+      if (!btn) return;
+      const lvl = btn.dataset.level === 'caution' ? 'caution' : 'good';
+      if (lvl === state.alerts.minLevel) return;
+      state.alerts.minLevel = lvl;
+      state.alerts.lastNotifiedKey = '';
+      saveAlerts();
+      renderAlertCard();
+    });
+
+    els.notifyToggleBtn.addEventListener('click', handleToggleNotifications);
+    els.notifyTestBtn.addEventListener('click', handleTestNotification);
   }
 
   // --- Startup ---
@@ -1549,7 +1887,10 @@
   async function init() {
     bindEvents();
     renderSetupControls(null);
+    renderAlertCard();
     renderChips();
+    registerServiceWorker();
+    syncAlertPollingTimer();
 
     const hasSavedCity = Boolean(loadSavedCity());
     if (!hasSavedCity && navigator.permissions?.query) {
