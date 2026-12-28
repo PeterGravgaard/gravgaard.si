@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="DroneVejr">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#172642"/>
+      <stop offset="100%" stop-color="#0b1220"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="184" fill="none" stroke="url(#ring)" stroke-width="10" stroke-opacity="0.35"/>
+  <circle cx="256" cy="256" r="144" fill="none" stroke="url(#ring)" stroke-width="4" stroke-dasharray="12 16" stroke-opacity="0.5"/>
+
+  <!-- Drone arms -->
+  <g stroke="#e2e8f0" stroke-width="18" stroke-linecap="round">
+    <line x1="256" y1="256" x2="164" y2="164"/>
+    <line x1="256" y1="256" x2="348" y2="164"/>
+    <line x1="256" y1="256" x2="164" y2="348"/>
+    <line x1="256" y1="256" x2="348" y2="348"/>
+  </g>
+
+  <!-- Propellers -->
+  <g fill="#0f172a" stroke="#38bdf8" stroke-width="11">
+    <circle cx="152" cy="152" r="46" stroke-opacity="0.9"/>
+    <circle cx="360" cy="152" r="46" stroke-opacity="0.9"/>
+    <circle cx="152" cy="360" r="46" stroke-opacity="0.9"/>
+    <circle cx="360" cy="360" r="46" stroke-opacity="0.9"/>
+  </g>
+  <g fill="#22c55e">
+    <circle cx="152" cy="152" r="11"/>
+    <circle cx="360" cy="152" r="11"/>
+    <circle cx="152" cy="360" r="11"/>
+    <circle cx="360" cy="360" r="11"/>
+  </g>
+
+  <!-- Central body -->
+  <rect x="210" y="210" width="92" height="92" rx="30" fill="#f8fafc"/>
+  <circle cx="256" cy="256" r="22" fill="#0b1220"/>
+  <circle cx="256" cy="256" r="11" fill="#22c55e"/>
+</svg>

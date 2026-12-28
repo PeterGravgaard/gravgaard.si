@@ -1,0 +1,19 @@
+{
+  "name": "DroneVejr",
+  "short_name": "DroneVejr",
+  "description": "Tjek hurtigt på mobilen, om det er sikkert dronevejr i din by.",
+  "lang": "da",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>DroneVejr – Er det dronevejr i din by?</title>
+  <meta name="description" content="Tjek vind, vindstød, højde-vind, nedbør, sigtbarhed og Kp-indeks for din by – tilpasset din drone.">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DroneVejr">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="top-header">
+      <div class="brand">
+        <img src="./icon.svg" alt="" class="brand-icon" width="36" height="36">
+        <div>
+          <h1 class="brand-title">DroneVejr</h1>
+          <p class="brand-subtitle" id="last-updated">Indlæser vejrdata…</p>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" id="refresh-btn" aria-label="Opdater vejrdata" title="Opdater">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+          <polyline points="21 3 21 9 15 9"/>
+        </svg>
+      </button>
+    </header>
+
+    <section class="location-bar" aria-label="Placering">
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input
+            type="search"
+            id="city-search"
+            class="search-input"
+            placeholder="Søg efter by, fx Aarhus..."
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Søg efter by"
+            aria-autocomplete="list"
+            aria-controls="search-results"
+            aria-expanded="false"
+          >
+          <button type="button" class="clear-btn" id="clear-search-btn" aria-label="Ryd søgning" hidden>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+          <ul class="search-results" id="search-results" role="listbox" aria-label="Søgeresultater" hidden></ul>
+        </div>
+        <button type="button" class="gps-btn" id="gps-btn" aria-label="Brug min placering">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <line x1="12" y1="2" x2="12" y2="5"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+            <line x1="2" y1="12" x2="5" y2="12"/>
+            <line x1="19" y1="12" x2="22" y2="12"/>
+          </svg>
+          <span>Min placering</span>
+        </button>
+      </div>
+      <div class="chips-row" id="city-chips" aria-label="Hurtigvalg af byer"></div>
+    </section>
+
+    <section class="profile-section" aria-label="Droneprofil">
+      <div class="segmented" role="radiogroup" aria-label="Vælg dronetype" id="profile-switcher">
+        <button type="button" class="seg-btn" role="radio" aria-checked="false" data-profile="mini">Mini &lt;250g</button>
+        <button type="button" class="seg-btn active" role="radio" aria-checked="true" data-profile="standard">Standard</button>
+        <button type="button" class="seg-btn" role="radio" aria-checked="false" data-profile="heavy">Stor / FPV</button>
+      </div>
+    </section>
+
+    <div class="notice-banner" id="notice-banner" role="status" aria-live="polite" hidden></div>
+
+    <section class="hero-card loading" id="hero-card" data-level="unknown" aria-live="polite">
+      <div class="hero-top">
+        <span class="status-pill" id="hero-badge">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="hero-badge-text">Tjekker forhold…</span>
+        </span>
+        <span class="hero-profile-tag" id="hero-profile-tag">Standard</span>
+      </div>
+
+      <h2 class="hero-title" id="hero-title">Henter vejrdata</h2>
+
+      <div class="hero-location-row">
+        <div class="hero-location">
+          <p class="hero-city" id="hero-city">—</p>
+          <p class="hero-region" id="hero-region">—</p>
+        </div>
+        <div class="hero-temp-wrap">
+          <span class="hero-weather-icon" id="hero-weather-icon" aria-hidden="true"></span>
+          <div>
+            <p class="hero-temp" id="hero-temp">—°</p>
+            <p class="hero-weather-label" id="hero-weather-label">—</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="hero-subtitle" id="hero-subtitle">Vi beregner vind, vindstød, nedbør, højde-vind og GPS-stabilitet.</p>
+      <ul class="reason-list" id="reason-list" aria-label="Årsager til vurdering"></ul>
+    </section>
+
+    <section class="section-block" aria-labelledby="forecast-heading">
+      <div class="section-header">
+        <h3 class="section-title" id="forecast-heading">24-timers prognose</h3>
+        <span class="window-pill" id="best-window-pill">Beregner…</span>
+      </div>
+      <div class="hourly-strip" id="hourly-strip" role="listbox" aria-label="Time-for-time prognose"></div>
+      <div class="hour-detail-card" id="hour-detail-card" hidden></div>
+    </section>
+
+    <section class="section-block" aria-labelledby="metrics-heading">
+      <div class="section-header">
+        <h3 class="section-title" id="metrics-heading">Detaljerede målinger</h3>
+        <span class="section-meta" id="metrics-city-time">—</span>
+      </div>
+      <div class="metrics-grid" id="metrics-grid"></div>
+    </section>
+
+    <footer class="footer-card">
+      <div class="safety-box">
+        <div class="safety-text">
+          <p class="safety-title">Tjek altid luftrummet før takeoff</p>
+          <p class="safety-desc">Vejret alene giver ikke tilladelse til at flyve. Se aktive forbuds- og sikkerhedszoner i Danmark.</p>
+        </div>
+        <a class="safety-link" href="https://www.droneluftrum.dk/" target="_blank" rel="noopener noreferrer">
+          Åbn DroneLuftrum
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+            <polyline points="15 3 21 3 21 9"/>
+            <line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>
+        </a>
+      </div>
+      <p class="credits">Vejrdata fra Open-Meteo · Kp-indeks fra NOAA · Stednavne fra BigDataCloud</p>
+    </footer>
+  </main>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
