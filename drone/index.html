@@ -43,7 +43,7 @@
             type="search"
             id="city-search"
             class="search-input"
-            placeholder="Søg efter by, fx Aarhus..."
+            placeholder="Søg by, fx Aarhus"
             autocomplete="off"
             spellcheck="false"
             aria-label="Søg efter by"
@@ -73,11 +73,91 @@
       <div class="chips-row" id="city-chips" aria-label="Hurtigvalg af byer"></div>
     </section>
 
-    <section class="profile-section" aria-label="Droneprofil">
-      <div class="segmented" role="radiogroup" aria-label="Vælg dronetype" id="profile-switcher">
-        <button type="button" class="seg-btn" role="radio" aria-checked="false" data-profile="mini">Mini &lt;250g</button>
-        <button type="button" class="seg-btn active" role="radio" aria-checked="true" data-profile="standard">Standard</button>
-        <button type="button" class="seg-btn" role="radio" aria-checked="false" data-profile="heavy">Stor / FPV</button>
+    <section class="setup-card" id="setup-section" aria-label="Drone og flyvehøjde">
+      <div class="setup-group">
+        <label class="field-label" for="drone-preset">Drone / model</label>
+        <div class="select-wrap">
+          <select id="drone-preset" class="select-input">
+            <optgroup label="DJI">
+              <option value="dji-neo">DJI Neo · 135 g</option>
+              <option value="dji-flip">DJI Flip · 249 g</option>
+              <option value="dji-mini2">DJI Mini 2 / SE / 4K · 246 g</option>
+              <option value="dji-mini4">DJI Mini 3 / 4 Pro · 249 g</option>
+              <option value="dji-avata2">DJI Avata 2 · 377 g</option>
+              <option value="dji-air3">DJI Air 3 / 3S · 720 g</option>
+              <option value="dji-mavic3">DJI Mavic 3 / 3 Pro · 958 g</option>
+              <option value="dji-matrice">DJI Matrice 30 / 350 · 3770 g</option>
+            </optgroup>
+            <optgroup label="Denver">
+              <option value="denver-dcw3520" selected>Denver DCW-3520 · 167 g</option>
+              <option value="denver-dro">Denver DRO-170 / 171 (Mini) · 125 g</option>
+              <option value="denver-dch">Denver DCH-340 / 350 · 150 g</option>
+              <option value="denver-dcw">Denver DCW-360 / 380 · 180 g</option>
+              <option value="denver-dcg3572">Denver DCG-3572 (GPS) · 400 g</option>
+            </optgroup>
+            <optgroup label="Autel Robotics">
+              <option value="autel-nano">Autel EVO Nano / Nano+ · 249 g</option>
+              <option value="autel-lite">Autel EVO Lite / Lite+ · 835 g</option>
+            </optgroup>
+            <optgroup label="Andre mærker">
+              <option value="hoverair-x1">HOVERAir X1 / PRO · 150 g</option>
+              <option value="potensic-atom">Potensic ATOM · 249 g</option>
+              <option value="parrot-anafi">Parrot Anafi Ai · 898 g</option>
+            </optgroup>
+            <optgroup label="FPV">
+              <option value="fpv-whoop">Tinywhoop / 2–3" Cinewhoop · 150 g</option>
+              <option value="fpv-5inch">5" Freestyle FPV · 650 g</option>
+            </optgroup>
+            <optgroup label="Brugerdefineret">
+              <option value="custom">Andet mærke / egen vægt…</option>
+            </optgroup>
+          </select>
+          <svg class="select-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </div>
+        <p class="drone-spec-summary" id="drone-spec-summary">167 g · C0 · Uden GPS · Rækkevidde ~90 m · Max 6,0 m/s (est.) → Sikker middel ≤ 3,9 · Stød ≤ 5,3 m/s</p>
+      </div>
+
+      <div class="custom-drone-fields" id="custom-drone-fields" hidden>
+        <div class="field-group full-span">
+          <label class="field-label" for="custom-drone-name">Mærke / model (valgfri)</label>
+          <input type="text" id="custom-drone-name" class="text-input" placeholder="fx Skydio 2+ eller egen drone" maxlength="40" autocomplete="off">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="custom-weight">Vægt (gram)</label>
+          <input type="number" id="custom-weight" class="text-input" min="20" max="25000" step="10" value="249" inputmode="numeric">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="custom-max-wind">Max vind (m/s, valgfri)</label>
+          <input type="number" id="custom-max-wind" class="text-input" min="4" max="20" step="0.5" placeholder="Auto (vægt)" inputmode="decimal">
+        </div>
+        <div class="weight-chips full-span" id="weight-chips" aria-label="Hurtigvalg af vægt">
+          <button type="button" class="mini-chip" data-weight="135">135 g</button>
+          <button type="button" class="mini-chip" data-weight="249">249 g</button>
+          <button type="button" class="mini-chip" data-weight="720">720 g</button>
+          <button type="button" class="mini-chip" data-weight="1200">1200 g</button>
+        </div>
+        <label class="checkbox-row full-span" for="custom-propguards">
+          <input type="checkbox" id="custom-propguards" class="checkbox-input">
+          <span>Har propellerbeskyttere / propguards (øger vindfang)</span>
+        </label>
+      </div>
+
+      <div class="setup-divider" aria-hidden="true"></div>
+
+      <div class="setup-group">
+        <div class="altitude-header">
+          <label class="field-label" for="altitude-slider">Forventet flyvehøjde</label>
+          <span class="altitude-readout" id="altitude-readout">30 m</span>
+        </div>
+        <input type="range" id="altitude-slider" class="range-input" min="10" max="120" step="5" value="30" style="--alt-pct: 18.18%;">
+        <div class="alt-chips" id="altitude-chips" aria-label="Hurtigvalg af flyvehøjde">
+          <button type="button" class="alt-chip" data-alt="15">15 m</button>
+          <button type="button" class="alt-chip active" data-alt="30">30 m</button>
+          <button type="button" class="alt-chip" data-alt="60">60 m</button>
+          <button type="button" class="alt-chip" data-alt="120">120 m</button>
+        </div>
       </div>
     </section>
 
@@ -89,7 +169,7 @@
           <span class="status-dot" aria-hidden="true"></span>
           <span id="hero-badge-text">Tjekker forhold…</span>
         </span>
-        <span class="hero-profile-tag" id="hero-profile-tag">Standard</span>
+        <button type="button" class="hero-profile-tag" id="hero-profile-tag" aria-label="Skift drone eller flyvehøjde">Standard</button>
       </div>
 
       <h2 class="hero-title" id="hero-title">Henter vejrdata</h2>

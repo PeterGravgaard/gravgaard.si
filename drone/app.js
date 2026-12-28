@@ -3,7 +3,7 @@
 
   const STORAGE_KEYS = {
     city: 'dronevejr_city',
-    profile: 'dronevejr_profile',
+    setup: 'dronevejr_setup',
     recent: 'dronevejr_recent',
   };
 
@@ -24,37 +24,36 @@
     { name: 'Esbjerg', admin1: 'Region Syddanmark', country: 'Danmark', lat: 55.4667, lon: 8.45 },
   ];
 
-  const DRONE_PROFILES = {
-    mini: {
-      id: 'mini',
-      label: 'Mini (<250g)',
-      windWarn: 6,
-      windMax: 8.5,
-      gustWarn: 8.5,
-      gustMax: 10.7,
-      highWindWarn: 9.5,
-      highWindMax: 12,
-    },
-    standard: {
-      id: 'standard',
-      label: 'Standard',
-      windWarn: 7.5,
-      windMax: 10.5,
-      gustWarn: 10,
-      gustMax: 12.5,
-      highWindWarn: 11.5,
-      highWindMax: 14.5,
-    },
-    heavy: {
-      id: 'heavy',
-      label: 'Stor / FPV',
-      windWarn: 9.5,
-      windMax: 12.5,
-      gustWarn: 12.5,
-      gustMax: 15.5,
-      highWindWarn: 14,
-      highWindMax: 18,
-    },
+  const DRONE_PRESETS = {
+    'dji-neo': { id: 'dji-neo', brand: 'DJI', name: 'DJI Neo', weightGrams: 135, maxSpecMs: 8.0, hasPropGuards: true, isFpv: false, hasGps: true },
+    'dji-flip': { id: 'dji-flip', brand: 'DJI', name: 'DJI Flip', weightGrams: 249, maxSpecMs: 10.7, hasPropGuards: true, isFpv: false, hasGps: true },
+    'dji-mini2': { id: 'dji-mini2', brand: 'DJI', name: 'DJI Mini 2 / SE / 4K', weightGrams: 246, maxSpecMs: 10.7, hasPropGuards: false, isFpv: false, hasGps: true },
+    'dji-mini4': { id: 'dji-mini4', brand: 'DJI', name: 'DJI Mini 3 / 4 Pro', weightGrams: 249, maxSpecMs: 10.7, hasPropGuards: false, isFpv: false, hasGps: true },
+    'dji-avata2': { id: 'dji-avata2', brand: 'DJI', name: 'DJI Avata 2', weightGrams: 377, maxSpecMs: 10.7, hasPropGuards: true, isFpv: false, hasGps: true },
+    'dji-air3': { id: 'dji-air3', brand: 'DJI', name: 'DJI Air 3 / 3S', weightGrams: 720, maxSpecMs: 12.0, hasPropGuards: false, isFpv: false, hasGps: true },
+    'dji-mavic3': { id: 'dji-mavic3', brand: 'DJI', name: 'DJI Mavic 3 / 3 Pro', weightGrams: 958, maxSpecMs: 12.0, hasPropGuards: false, isFpv: false, hasGps: true },
+    'dji-matrice': { id: 'dji-matrice', brand: 'DJI', name: 'DJI Matrice 30 / 350', weightGrams: 3770, maxSpecMs: 12.0, hasPropGuards: false, isFpv: false, hasGps: true },
+    'denver-dcw3520': { id: 'denver-dcw3520', brand: 'Denver', name: 'Denver DCW-3520', weightGrams: 167, maxSpecMs: 6.0, hasPropGuards: false, isFpv: false, hasGps: false, maxRangeM: 90, isEstimatedSpec: true },
+    'denver-dro': { id: 'denver-dro', brand: 'Denver', name: 'Denver DRO-170 / 171', weightGrams: 125, maxSpecMs: 4.5, hasPropGuards: true, isFpv: false, hasGps: false, maxRangeM: 50, isEstimatedSpec: true },
+    'denver-dch': { id: 'denver-dch', brand: 'Denver', name: 'Denver DCH-340 / 350', weightGrams: 150, maxSpecMs: 5.0, hasPropGuards: true, isFpv: false, hasGps: false, maxRangeM: 80, isEstimatedSpec: true },
+    'denver-dcw': { id: 'denver-dcw', brand: 'Denver', name: 'Denver DCW-360 / 380', weightGrams: 180, maxSpecMs: 5.5, hasPropGuards: true, isFpv: false, hasGps: false, maxRangeM: 80, isEstimatedSpec: true },
+    'denver-dcg3572': { id: 'denver-dcg3572', brand: 'Denver', name: 'Denver DCG-3572 (GPS)', weightGrams: 400, maxSpecMs: 8.5, hasPropGuards: false, isFpv: false, hasGps: true, isEstimatedSpec: true },
+    'autel-nano': { id: 'autel-nano', brand: 'Autel Robotics', name: 'Autel EVO Nano / Nano+', weightGrams: 249, maxSpecMs: 10.7, hasPropGuards: false, isFpv: false, hasGps: true },
+    'autel-lite': { id: 'autel-lite', brand: 'Autel Robotics', name: 'Autel EVO Lite / Lite+', weightGrams: 835, maxSpecMs: 12.0, hasPropGuards: false, isFpv: false, hasGps: true },
+    'hoverair-x1': { id: 'hoverair-x1', brand: 'HOVERAir', name: 'HOVERAir X1 / PRO', weightGrams: 150, maxSpecMs: 8.5, hasPropGuards: true, isFpv: false, hasGps: false, maxRangeM: 100 },
+    'potensic-atom': { id: 'potensic-atom', brand: 'Potensic', name: 'Potensic ATOM', weightGrams: 249, maxSpecMs: 10.7, hasPropGuards: false, isFpv: false, hasGps: true },
+    'parrot-anafi': { id: 'parrot-anafi', brand: 'Parrot', name: 'Parrot Anafi Ai', weightGrams: 898, maxSpecMs: 14.0, hasPropGuards: false, isFpv: false, hasGps: true },
+    'fpv-whoop': { id: 'fpv-whoop', brand: 'FPV', name: 'Tinywhoop / 2–3" Cinewhoop', weightGrams: 150, maxSpecMs: 7.5, hasPropGuards: true, isFpv: true, hasGps: false },
+    'fpv-5inch': { id: 'fpv-5inch', brand: 'FPV', name: '5" Freestyle FPV', weightGrams: 650, maxSpecMs: 15.0, hasPropGuards: false, isFpv: true, hasGps: false },
+  };
+
+  const DEFAULT_SETUP = {
+    presetId: 'denver-dcw3520',
+    customName: '',
+    weightGrams: 167,
+    maxSpecMs: null,
+    hasPropGuards: false,
+    altitudeM: 30,
   };
 
   const LEVEL_RANK = { good: 0, caution: 1, bad: 2 };
@@ -112,7 +111,7 @@
 
   const state = {
     city: loadSavedCity() || DEFAULT_CITY,
-    profileId: loadSavedProfile(),
+    setup: loadSavedSetup(),
     recentCities: loadRecentCities(),
     weatherData: null,
     kpData: null,
@@ -131,7 +130,17 @@
     searchResults: document.getElementById('search-results'),
     gpsBtn: document.getElementById('gps-btn'),
     cityChips: document.getElementById('city-chips'),
-    profileSwitcher: document.getElementById('profile-switcher'),
+    dronePreset: document.getElementById('drone-preset'),
+    droneSpecSummary: document.getElementById('drone-spec-summary'),
+    customDroneFields: document.getElementById('custom-drone-fields'),
+    customDroneName: document.getElementById('custom-drone-name'),
+    customWeight: document.getElementById('custom-weight'),
+    customMaxWind: document.getElementById('custom-max-wind'),
+    weightChips: document.getElementById('weight-chips'),
+    customPropguards: document.getElementById('custom-propguards'),
+    altitudeSlider: document.getElementById('altitude-slider'),
+    altitudeReadout: document.getElementById('altitude-readout'),
+    altitudeChips: document.getElementById('altitude-chips'),
     noticeBanner: document.getElementById('notice-banner'),
     heroCard: document.getElementById('hero-card'),
     heroBadgeText: document.getElementById('hero-badge-text'),
@@ -149,9 +158,152 @@
     hourDetailCard: document.getElementById('hour-detail-card'),
     metricsCityTime: document.getElementById('metrics-city-time'),
     metricsGrid: document.getElementById('metrics-grid'),
+    setupSection: document.getElementById('setup-section'),
   };
 
-  // --- Formatting helpers ---
+  // --- Formatting & math helpers ---
+
+  function clamp(val, min, max) {
+    return Math.min(max, Math.max(min, val));
+  }
+
+  function round1(val) {
+    return Math.round(val * 10) / 10;
+  }
+
+  function getEuClassLabel(weightGrams) {
+    if (weightGrams < 250) return 'C0';
+    if (weightGrams < 900) return 'C1';
+    if (weightGrams < 4000) return 'C2';
+    return 'C3/C4';
+  }
+
+  function estimateMaxSpecFromWeight(weightGrams, hasPropGuards) {
+    let base;
+    if (weightGrams < 100) base = 5.5;
+    else if (weightGrams < 180) base = 7.5;
+    else if (weightGrams <= 255) base = 10.0;
+    else if (weightGrams < 600) base = 10.7;
+    else if (weightGrams <= 1500) base = 12.0;
+    else base = 12.5;
+    return hasPropGuards ? base * 0.85 : base;
+  }
+
+  function getActiveDroneConfig() {
+    const s = state.setup;
+    if (s.presetId !== 'custom' && DRONE_PRESETS[s.presetId]) {
+      return { ...DRONE_PRESETS[s.presetId], isCustom: false, isManualMax: true };
+    }
+    const weightGrams = clamp(Number.isFinite(Number(s.weightGrams)) && Number(s.weightGrams) > 0 ? Number(s.weightGrams) : 249, 20, 25000);
+    const hasPropGuards = Boolean(s.hasPropGuards);
+    const manualMax = Number(s.maxSpecMs);
+    const isManualMax = s.maxSpecMs !== null && s.maxSpecMs !== '' && Number.isFinite(manualMax) && manualMax > 0;
+    const rawSpec = isManualMax ? manualMax : estimateMaxSpecFromWeight(weightGrams, hasPropGuards);
+    const maxSpecMs = clamp(rawSpec, 4.5, 18.0);
+    const customLabel = (s.customName || '').trim();
+    return {
+      id: 'custom',
+      brand: 'Egen',
+      name: customLabel || `Egen drone (${fmt0(weightGrams)} g)`,
+      weightGrams,
+      maxSpecMs,
+      hasPropGuards,
+      isFpv: false,
+      isCustom: true,
+      isManualMax,
+    };
+  }
+
+  function deriveDroneLimits(cfg) {
+    const specMax = clamp(cfg.maxSpecMs, 4.5, 18.0);
+    const hasGps = cfg.hasGps !== false;
+    const isNonGpsNonFpv = !hasGps && !cfg.isFpv;
+
+    const windMax = round1(specMax * (cfg.isFpv ? 0.80 : isNonGpsNonFpv ? 0.65 : 0.68));
+    const windWarn = round1(specMax * (cfg.isFpv ? 0.62 : isNonGpsNonFpv ? 0.48 : 0.52));
+    const gustMax = round1(specMax * (
+      isNonGpsNonFpv
+        ? (cfg.hasPropGuards ? 0.80 : 0.88)
+        : (cfg.hasPropGuards ? 0.85 : 0.92)
+    ));
+    const gustWarn = round1(specMax * (
+      isNonGpsNonFpv
+        ? (cfg.hasPropGuards ? 0.65 : 0.72)
+        : (cfg.hasPropGuards ? 0.70 : 0.76)
+    ));
+
+    let spreadWarn;
+    let spreadBad;
+    if (isNonGpsNonFpv) {
+      spreadWarn = 3.0;
+      spreadBad = 5.0;
+    } else if (cfg.weightGrams <= 260 || cfg.hasPropGuards) {
+      spreadWarn = 4.0;
+      spreadBad = 6.5;
+    } else if (cfg.weightGrams <= 1000 && !cfg.isFpv) {
+      spreadWarn = 5.0;
+      spreadBad = 8.0;
+    } else {
+      spreadWarn = 6.0;
+      spreadBad = 9.5;
+    }
+
+    return {
+      label: cfg.name,
+      euClass: getEuClassLabel(cfg.weightGrams),
+      weightGrams: cfg.weightGrams,
+      hasPropGuards: cfg.hasPropGuards,
+      isFpv: cfg.isFpv,
+      hasGps,
+      maxRangeM: Number.isFinite(cfg.maxRangeM) ? cfg.maxRangeM : null,
+      specMax: round1(specMax),
+      windWarn,
+      windMax,
+      gustWarn,
+      gustMax,
+      spreadWarn,
+      spreadBad,
+    };
+  }
+
+  function estimateWindAtAltitude(snap, altitudeM) {
+    const h = clamp(Number.isFinite(Number(altitudeM)) ? Number(altitudeM) : 50, 10, 120);
+    const wind10 = Number.isFinite(snap.wind10) ? snap.wind10 : 0;
+    const gust10 = Number.isFinite(snap.gust10) ? snap.gust10 : wind10;
+
+    let windAtAlt;
+    if (h <= 10) {
+      windAtAlt = wind10;
+    } else if (h <= 80) {
+      if (Number.isFinite(snap.wind80)) {
+        windAtAlt = wind10 + (Math.log(h / 10) / Math.log(80 / 10)) * (snap.wind80 - wind10);
+      } else {
+        windAtAlt = wind10 * Math.pow(h / 10, 0.16);
+      }
+    } else if (Number.isFinite(snap.wind80) && Number.isFinite(snap.wind120)) {
+      windAtAlt = snap.wind80 + (Math.log(h / 80) / Math.log(120 / 80)) * (snap.wind120 - snap.wind80);
+    } else if (Number.isFinite(snap.wind80)) {
+      windAtAlt = snap.wind80 * Math.pow(h / 80, 0.16);
+    } else {
+      windAtAlt = wind10 * Math.pow(h / 10, 0.16);
+    }
+    windAtAlt = Math.max(0, windAtAlt);
+
+    const excess10 = Math.max(0, gust10 - wind10);
+    const decay = Math.max(0.65, 1 - 0.0025 * (h - 10));
+    const gustAtAlt = Math.max(windAtAlt, windAtAlt + excess10 * decay);
+
+    return {
+      altitudeM: h,
+      wind10,
+      gust10,
+      windAtAlt,
+      gustAtAlt,
+      effectiveWind: Math.max(wind10, windAtAlt),
+      effectiveGust: Math.max(gust10, gustAtAlt),
+      gustSpread: excess10,
+    };
+  }
 
   function fmt1(val) {
     return Number.isFinite(val) ? daNumber1.format(val) : '—';
@@ -263,19 +415,37 @@
     }
   }
 
-  function loadSavedProfile() {
+  function loadSavedSetup() {
     try {
-      const saved = localStorage.getItem(STORAGE_KEYS.profile);
-      if (saved && DRONE_PROFILES[saved]) return saved;
+      const raw = localStorage.getItem(STORAGE_KEYS.setup);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          const presetId = parsed.presetId === 'custom' || DRONE_PRESETS[parsed.presetId]
+            ? parsed.presetId
+            : DEFAULT_SETUP.presetId;
+          const weightNum = Number(parsed.weightGrams);
+          const maxNum = parsed.maxSpecMs === null || parsed.maxSpecMs === '' ? null : Number(parsed.maxSpecMs);
+          const altNum = Number(parsed.altitudeM);
+          return {
+            presetId,
+            customName: typeof parsed.customName === 'string' ? parsed.customName.slice(0, 40) : '',
+            weightGrams: Number.isFinite(weightNum) && weightNum >= 20 ? clamp(weightNum, 20, 25000) : DEFAULT_SETUP.weightGrams,
+            maxSpecMs: Number.isFinite(maxNum) && maxNum >= 4 && maxNum <= 20 ? maxNum : null,
+            hasPropGuards: Boolean(parsed.hasPropGuards),
+            altitudeM: Number.isFinite(altNum) ? clamp(Math.round(altNum / 5) * 5, 10, 120) : DEFAULT_SETUP.altitudeM,
+          };
+        }
+      }
     } catch {
       // Ignore storage errors
     }
-    return 'standard';
+    return { ...DEFAULT_SETUP };
   }
 
-  function saveProfile(profileId) {
+  function saveSetup() {
     try {
-      localStorage.setItem(STORAGE_KEYS.profile, profileId);
+      localStorage.setItem(STORAGE_KEYS.setup, JSON.stringify(state.setup));
     } catch {
       // Ignore storage errors
     }
@@ -481,9 +651,12 @@
 
   // --- Evaluation Engine ---
 
-  function evaluateSnapshot(snap, profile, kpIndex = null) {
+  function evaluateSnapshot(snap, limits, altitudeM, kpIndex = null) {
     let level = 'good';
     const reasons = [];
+    const altWind = estimateWindAtAltitude(snap, altitudeM);
+    const h = altWind.altitudeM;
+
     const metricLevels = {
       wind: 'good',
       gust: 'good',
@@ -522,41 +695,55 @@
       addReason('caution', `Høj risiko for regn (${fmt0(prob)} %)`);
     }
 
-    // 10m Wind
-    if (Number.isFinite(snap.wind10)) {
-      if (snap.wind10 >= profile.windMax) {
-        metricLevels.wind = 'bad';
-        addReason('bad', `For kraftig vind (${fmtMs(snap.wind10)})`);
-      } else if (snap.wind10 >= profile.windWarn) {
-        metricLevels.wind = 'caution';
-        addReason('caution', `Frisk vind (${fmtMs(snap.wind10)})`);
+    // Mean wind at chosen altitude (plus ground safety floor)
+    const isAltWindHigher = h > 10 && altWind.windAtAlt >= altWind.wind10;
+    const windLabelPrefix = isAltWindHigher ? `i ${h} m` : 'ved jorden (10 m)';
+    if (altWind.effectiveWind >= limits.windMax) {
+      metricLevels.wind = 'bad';
+      addReason('bad', `For kraftig vind ${windLabelPrefix} (${fmtMs(altWind.effectiveWind)})`);
+    } else if (altWind.effectiveWind >= limits.windWarn) {
+      metricLevels.wind = 'caution';
+      addReason('caution', `Frisk vind ${windLabelPrefix} (${fmtMs(altWind.effectiveWind)})`);
+    }
+
+    // Gusts at chosen altitude (plus ground safety floor)
+    const isAltGustHigher = h > 10 && altWind.gustAtAlt > altWind.gust10;
+    if (altWind.effectiveGust >= limits.gustMax) {
+      metricLevels.gust = 'bad';
+      if (isAltGustHigher) {
+        addReason('bad', `Kraftige vindstød i ${h} m (est. ${fmtMs(altWind.gustAtAlt)})`);
+      } else {
+        addReason('bad', `Kraftige vindstød i 10 m (${fmtMs(altWind.gust10)})`);
+      }
+    } else if (altWind.effectiveGust >= limits.gustWarn) {
+      metricLevels.gust = 'caution';
+      if (isAltGustHigher) {
+        addReason('caution', `Urolige vindstød i ${h} m (est. ${fmtMs(altWind.gustAtAlt)})`);
+      } else {
+        addReason('caution', `Urolige vindstød i 10 m (${fmtMs(altWind.gust10)})`);
       }
     }
 
-    // 10m Gusts
-    if (Number.isFinite(snap.gust10)) {
-      if (snap.gust10 >= profile.gustMax) {
-        metricLevels.gust = 'bad';
-        addReason('bad', `Kraftige vindstød (${fmtMs(snap.gust10)})`);
-      } else if (snap.gust10 >= profile.gustWarn) {
-        metricLevels.gust = 'caution';
-        addReason('caution', `Urolige vindstød (${fmtMs(snap.gust10)})`);
-      }
+    // Turbulence / gust spread (10m gust minus 10m sustained wind)
+    if (altWind.gustSpread >= limits.spreadBad && altWind.effectiveGust >= limits.gustWarn * 0.85) {
+      metricLevels.gust = maxLevel(metricLevels.gust, 'bad');
+      addReason('bad', `Kraftig turbulens (+${fmt1(altWind.gustSpread)} m/s vindspring)`);
+    } else if (altWind.gustSpread >= limits.spreadWarn) {
+      metricLevels.gust = maxLevel(metricLevels.gust, 'caution');
+      addReason('caution', `Turbulente vindspring (+${fmt1(altWind.gustSpread)} m/s)`);
     }
 
-    // High-altitude wind (80m / 120m)
-    const maxHighWind = Math.max(
-      Number.isFinite(snap.wind80) ? snap.wind80 : -Infinity,
-      Number.isFinite(snap.wind120) ? snap.wind120 : -Infinity
-    );
-    if (Number.isFinite(maxHighWind)) {
-      if (maxHighWind >= profile.highWindMax) {
-        metricLevels.highWind = 'caution';
-        addReason('caution', `Kraftig vind i 80–120 m højde (${fmtMs(maxHighWind)}) – flyv lavt`);
-      } else if (maxHighWind >= profile.highWindWarn) {
-        metricLevels.highWind = 'caution';
-        addReason('caution', `Øget vind i højden (${fmtMs(maxHighWind)})`);
+    // Altitude profile / wind shear comparison
+    if (h > 10 && altWind.windAtAlt >= limits.windMax) {
+      metricLevels.highWind = 'bad';
+      if (altWind.wind10 < limits.windMax) {
+        addReason('bad', `Vinden i ${h} m er over grænsen – lavere højde (10–20 m) er roligere`);
       }
+    } else if (h > 10 && altWind.windAtAlt >= limits.windWarn) {
+      metricLevels.highWind = 'caution';
+    } else if (h < 100 && Number.isFinite(snap.wind120) && snap.wind120 >= limits.windMax && snap.wind120 - altWind.windAtAlt >= 2.5) {
+      metricLevels.highWind = 'caution';
+      addReason('caution', `Markant kraftigere vind i 120 m (${fmtMs(snap.wind120)}) – undgå at stige højt`);
     }
 
     // Visibility
@@ -584,8 +771,19 @@
       }
     }
 
-    // Kp-index (current conditions only when numeric)
-    if (kpIndex !== null && Number.isFinite(kpIndex)) {
+    // Range check for short-range drones
+    if (Number.isFinite(limits.maxRangeM) && h > limits.maxRangeM * 0.8) {
+      if (h > limits.maxRangeM) {
+        addReason('bad', `Valgt højde (${h} m) overstiger dronens rækkevidde (~${limits.maxRangeM} m)`);
+      } else {
+        addReason('caution', `Valgt højde (${h} m) er tæt på dronens rækkevidde (~${limits.maxRangeM} m)`);
+      }
+    }
+
+    // Kp-index (current conditions only when drone uses GPS and value is numeric)
+    if (limits.hasGps === false) {
+      metricLevels.kp = 'unknown';
+    } else if (kpIndex !== null && Number.isFinite(kpIndex)) {
       if (kpIndex >= 5) {
         metricLevels.kp = 'bad';
         addReason('bad', `Geomagnetisk uro (Kp ${fmt1(kpIndex)}) – ustabil GPS`);
@@ -606,16 +804,16 @@
 
     let subtitle;
     if (level === 'good') {
-      subtitle = `Stabile forhold for ${profile.label}. Hold altid øje med omgivelser og dronen (VLOS).`;
+      subtitle = `Stabile forhold for ${limits.label} i ${h} m højde med god RTH-margin.`;
     } else if (level === 'caution') {
-      subtitle = `Det er muligt at flyve med ${profile.label}, men vær ekstra opmærksom på nedenstående.`;
+      subtitle = `Muligt at flyve med ${limits.label} i ${h} m, men vær ekstra opmærksom på nedenstående.`;
     } else {
-      subtitle = `Vejret er for krævende til sikker flyvning med ${profile.label} lige nu.`;
+      subtitle = `Vejret er for krævende til sikker flyvning med ${limits.label} i ${h} m lige nu.`;
     }
 
     if (reasons.length === 0) {
-      reasons.push({ level: 'good', text: 'Rolig vind og tørvejr' });
-      reasons.push({ level: 'good', text: 'God sigtbarhed og dagslys' });
+      reasons.push({ level: 'good', text: `Rolig vind i ${h} m og lav turbulens` });
+      reasons.push({ level: 'good', text: 'Tørvejr, god sigtbarhed og dagslys' });
     }
 
     return {
@@ -626,6 +824,7 @@
       reasons,
       metrics: metricLevels,
       snapshot: snap,
+      altWind,
     };
   }
 
@@ -715,24 +914,64 @@
     }
   }
 
-  function renderProfileSwitcher() {
-    const buttons = els.profileSwitcher.querySelectorAll('.seg-btn');
-    for (const btn of buttons) {
-      const active = btn.dataset.profile === state.profileId;
-      btn.classList.toggle('active', active);
-      btn.setAttribute('aria-checked', String(active));
+  function renderSetupControls(currentWindAtAlt = null) {
+    const s = state.setup;
+    const cfg = getActiveDroneConfig();
+    const limits = deriveDroneLimits(cfg);
+
+    if (els.dronePreset.value !== s.presetId) {
+      els.dronePreset.value = s.presetId;
+    }
+
+    const isCustom = s.presetId === 'custom';
+    els.customDroneFields.hidden = !isCustom;
+
+    if (isCustom) {
+      if (document.activeElement !== els.customDroneName) {
+        els.customDroneName.value = s.customName || '';
+      }
+      if (document.activeElement !== els.customWeight) {
+        els.customWeight.value = String(cfg.weightGrams);
+      }
+      if (document.activeElement !== els.customMaxWind) {
+        els.customMaxWind.value = s.maxSpecMs === null ? '' : String(s.maxSpecMs);
+      }
+      els.customPropguards.checked = Boolean(s.hasPropGuards);
+
+      const weightBtns = els.weightChips.querySelectorAll('.mini-chip');
+      for (const btn of weightBtns) {
+        btn.classList.toggle('active', Number(btn.dataset.weight) === Math.round(cfg.weightGrams));
+      }
+    }
+
+    const guardNote = cfg.hasPropGuards ? ' · Propguards' : '';
+    const gpsNote = limits.hasGps === false ? ' · Uden GPS' : '';
+    const rangeNote = Number.isFinite(limits.maxRangeM) ? ` · Rækkevidde ~${fmt0(limits.maxRangeM)} m` : '';
+    const autoNote = cfg.isEstimatedSpec || (cfg.isCustom && !cfg.isManualMax) ? ' (est.)' : '';
+    els.droneSpecSummary.textContent =
+      `${fmt0(cfg.weightGrams)} g · ${limits.euClass}${guardNote}${gpsNote}${rangeNote} · Max ${fmt1(limits.specMax)} m/s${autoNote} → Sikker middel ≤ ${fmt1(limits.windMax)} · Stød ≤ ${fmt1(limits.gustMax)} m/s`;
+
+    const alt = clamp(s.altitudeM, 10, 120);
+    els.altitudeSlider.value = String(alt);
+    els.altitudeSlider.style.setProperty('--alt-pct', `${((alt - 10) / 110) * 100}%`);
+    els.altitudeReadout.textContent = Number.isFinite(currentWindAtAlt)
+      ? `${alt} m · ${fmtMs(currentWindAtAlt)}`
+      : `${alt} m`;
+
+    const altBtns = els.altitudeChips.querySelectorAll('.alt-chip');
+    for (const btn of altBtns) {
+      btn.classList.toggle('active', Number(btn.dataset.alt) === alt);
     }
   }
 
-  function renderHero(evalResult) {
-    const profile = DRONE_PROFILES[state.profileId];
+  function renderHero(evalResult, limits) {
     const snap = evalResult.snapshot;
     const wmo = getWmoInfo(snap.weatherCode);
 
     els.heroCard.classList.remove('loading');
     els.heroCard.dataset.level = evalResult.level;
     els.heroBadgeText.textContent = evalResult.badge;
-    els.heroProfileTag.textContent = profile.label;
+    els.heroProfileTag.textContent = `${limits.label} · ${evalResult.altWind.altitudeM} m`;
     els.heroTitle.textContent = evalResult.title;
     els.heroCity.textContent = state.city.isGps ? `📍 ${state.city.name}` : state.city.name;
 
@@ -762,6 +1001,7 @@
 
     evaluations.forEach((ev, idx) => {
       const snap = ev.snapshot;
+      const aw = ev.altWind;
       const wmo = getWmoInfo(snap.weatherCode);
       const isTomorrow = firstDate && extractDatePart(snap.time) !== firstDate;
 
@@ -784,8 +1024,8 @@
       iconWrap.innerHTML = weatherSvg(wmo.icon, snap.isDay);
       card.appendChild(iconWrap);
 
-      card.appendChild(createEl('span', 'hour-wind', fmtMs(snap.wind10)));
-      card.appendChild(createEl('span', 'hour-gust', `stød ${fmt0(snap.gust10)}`));
+      card.appendChild(createEl('span', 'hour-wind', fmtMs(aw.windAtAlt)));
+      card.appendChild(createEl('span', 'hour-gust', `stød ${fmt0(aw.gustAtAlt)}`));
 
       const rainVal = Number.isFinite(snap.precipProb) ? `${fmt0(snap.precipProb)}% regn` : `${fmt1(snap.precipitation)} mm`;
       card.appendChild(createEl('span', 'hour-rain', rainVal));
@@ -820,6 +1060,8 @@
     }
 
     const snap = ev.snapshot;
+    const aw = ev.altWind;
+    const h = aw.altitudeM;
     const firstDate = state.hourlyEvaluations[0] ? extractDatePart(state.hourlyEvaluations[0].snapshot.time) : '';
     const isTomorrow = firstDate && extractDatePart(snap.time) !== firstDate;
     const timeLabel = `${isTomorrow ? 'I morgen ' : 'Kl. '}${extractHourPart(snap.time)}`;
@@ -836,9 +1078,9 @@
 
     const grid = createEl('div', 'hour-detail-grid');
     const items = [
-      ['Vind (10 m)', fmtMs(snap.wind10)],
-      ['Vindstød', fmtMs(snap.gust10)],
-      ['80 / 120 m', `${fmt0(snap.wind80)} / ${fmt0(snap.wind120)} m/s`],
+      [`Vind (${h} m)`, fmtMs(aw.windAtAlt)],
+      [h > 10 ? `Est. stød (${h} m)` : 'Vindstød (10 m)', fmtMs(aw.gustAtAlt)],
+      ['10 / 80 / 120 m', `${fmt0(aw.wind10)} / ${fmt0(snap.wind80)} / ${fmt0(snap.wind120)}`],
       ['Nedbør', `${fmt1(snap.precipitation)} mm`],
       ['Regnchance', Number.isFinite(snap.precipProb) ? `${fmt0(snap.precipProb)} %` : '—'],
       ['Sigtbarhed', fmtVisibility(snap.visibility)],
@@ -853,7 +1095,7 @@
     els.hourDetailCard.appendChild(grid);
 
     const reasonsList = createEl('ul', 'hd-reasons');
-    for (const reason of ev.reasons.slice(0, 4)) {
+    for (const reason of ev.reasons.slice(0, 5)) {
       const li = createEl('li', 'reason-chip', reason.text);
       li.dataset.level = reason.level;
       reasonsList.appendChild(li);
@@ -861,15 +1103,16 @@
     els.hourDetailCard.appendChild(reasonsList);
   }
 
-  function renderMetrics(evalResult, data) {
+  function renderMetrics(evalResult, limits, data) {
     const snap = evalResult.snapshot;
+    const aw = evalResult.altWind;
+    const h = aw.altitudeM;
     const ml = evalResult.metrics;
-    const profile = DRONE_PROFILES[state.profileId];
     els.metricsCityTime.textContent = `Lokal tid ${extractHourPart(snap.time)}`;
     els.metricsGrid.textContent = '';
 
-    // 1. Vind (10 m) with direction arrow
-    const windCard = buildMetricCard('Vind (10 m)', fmtMs(snap.wind10), null, ml.wind);
+    // 1. Vind at chosen altitude with direction arrow
+    const windCard = buildMetricCard(`Vind (${h} m)`, fmtMs(aw.windAtAlt), null, ml.wind);
     const windDirDeg = Number.isFinite(snap.windDir) ? snap.windDir : null;
     if (windDirDeg !== null) {
       const valRow = windCard.querySelector('.metric-value-row');
@@ -881,26 +1124,24 @@
       arrow.style.transform = `rotate(${(windDirDeg + 180) % 360}deg)`;
       arrow.innerHTML = '<path fill="currentColor" d="M12 2L6.5 19l5.5-3.2L17.5 19 12 2z"/>';
       valRow.appendChild(arrow);
-      windCard.appendChild(createEl('p', 'metric-sub', `Fra ${compassFromDeg(windDirDeg)} (${fmt0(windDirDeg)}°) · grænse ${fmt1(profile.windMax)} m/s`));
+      const tenMNote = h > 10 ? ` · 10 m: ${fmtMs(aw.wind10)}` : '';
+      windCard.appendChild(createEl('p', 'metric-sub', `Fra ${compassFromDeg(windDirDeg)}${tenMNote} · grænse ${fmt1(limits.windMax)} m/s`));
     } else {
-      windCard.appendChild(createEl('p', 'metric-sub', `Grænse for profil: ${fmt1(profile.windMax)} m/s`));
+      windCard.appendChild(createEl('p', 'metric-sub', `Sikker grænse: ${fmt1(limits.windMax)} m/s`));
     }
     els.metricsGrid.appendChild(windCard);
 
-    // 2. Vindstød (10 m)
-    const gustSub = ml.gust === 'bad'
-      ? `Over maks. grænse (${fmt1(profile.gustMax)} m/s)`
-      : ml.gust === 'caution'
-      ? `Tæt på grænse (${fmt1(profile.gustMax)} m/s)`
-      : `Inden for sikker grænse (${fmt1(profile.gustMax)} m/s)`;
-    els.metricsGrid.appendChild(buildMetricCard('Vindstød (10 m)', fmtMs(snap.gust10), gustSub, ml.gust));
+    // 2. Vindstød at chosen altitude + gust spread (turbulence)
+    const gustValText = h > 10 ? `est. ${fmtMs(aw.gustAtAlt)}` : fmtMs(aw.gust10);
+    const gustSub = h > 10
+      ? `10 m stød: ${fmtMs(aw.gust10)} · spring +${fmt1(aw.gustSpread)} m/s`
+      : `Vindspring: +${fmt1(aw.gustSpread)} m/s · grænse ${fmt1(limits.gustMax)} m/s`;
+    els.metricsGrid.appendChild(buildMetricCard(`Vindstød (${h} m)`, gustValText, gustSub, ml.gust));
 
-    // 3. Vind i højden (80 m / 120 m)
-    const highVal = `${fmt1(snap.wind80)} / ${fmt1(snap.wind120)} m/s`;
-    const highSub = ml.highWind === 'caution'
-      ? 'Kraftigere vind i højden – hold dig lavere'
-      : '80 m / 120 m over terræn';
-    els.metricsGrid.appendChild(buildMetricCard('Vind i højden', highVal, highSub, ml.highWind));
+    // 3. Vindprofil (10 / 80 / 120 m)
+    const profileVal = `${fmt0(aw.wind10)} / ${fmt0(snap.wind80)} / ${fmt0(snap.wind120)} m/s`;
+    const profileSub = `10 m / 80 m / 120 m · valgt: ${h} m`;
+    els.metricsGrid.appendChild(buildMetricCard('Vindprofil (højde)', profileVal, profileSub, ml.highWind));
 
     // 4. Nedbør
     const precipSub = snap.precipProb !== null
@@ -930,7 +1171,12 @@
     // 7. GPS / Kp-indeks
     let kpValue = 'Utilgængelig';
     let kpSub = 'Kunne ikke hente NOAA-data lige nu';
-    if (state.kpData && Number.isFinite(state.kpData.kp)) {
+    if (limits.hasGps === false) {
+      kpValue = 'Ingen GPS';
+      kpSub = state.kpData && Number.isFinite(state.kpData.kp)
+        ? `Kp ${fmt1(state.kpData.kp)} (påvirker ikke denne drone)`
+        : 'Dronen flyver uden GPS';
+    } else if (state.kpData && Number.isFinite(state.kpData.kp)) {
       kpValue = `Kp ${fmt1(state.kpData.kp)}`;
       if (state.kpData.kp >= 5) {
         kpSub = 'Geomagnetisk storm – risiko for GPS-drift';
@@ -968,11 +1214,16 @@
   }
 
   function renderAll() {
-    if (!state.weatherData) return;
-    const profile = DRONE_PROFILES[state.profileId];
+    if (!state.weatherData) {
+      renderSetupControls(null);
+      return;
+    }
+    const cfg = getActiveDroneConfig();
+    const limits = deriveDroneLimits(cfg);
+    const altitudeM = clamp(state.setup.altitudeM, 10, 120);
     const currentSnap = extractCurrentSnapshot(state.weatherData);
     const currentKp = state.kpData ? state.kpData.kp : null;
-    const currentEval = evaluateSnapshot(currentSnap, profile, currentKp);
+    const currentEval = evaluateSnapshot(currentSnap, limits, altitudeM, currentKp);
 
     // Next 24 hours aligned to city's local current hour
     const startIdx = currentSnap.hourIndex;
@@ -982,17 +1233,17 @@
 
     for (let i = startIdx; i < endIdx; i++) {
       const hSnap = extractSnapshotFromHour(state.weatherData, i);
-      hourlyEvals.push(evaluateSnapshot(hSnap, profile, null));
+      hourlyEvals.push(evaluateSnapshot(hSnap, limits, altitudeM, null));
     }
 
     state.hourlyEvaluations = hourlyEvals;
     if (state.selectedHourIdx >= hourlyEvals.length) state.selectedHourIdx = 0;
 
-    renderProfileSwitcher();
+    renderSetupControls(currentEval.altWind.windAtAlt);
     renderChips();
-    renderHero(currentEval);
+    renderHero(currentEval, limits);
     renderHourlyStrip(hourlyEvals);
-    renderMetrics(currentEval, state.weatherData);
+    renderMetrics(currentEval, limits, state.weatherData);
   }
 
   // --- Data Loading ---
@@ -1218,14 +1469,78 @@
       }
     });
 
-    els.profileSwitcher.addEventListener('click', (e) => {
-      const btn = e.target.closest('.seg-btn');
-      if (!btn) return;
-      const profileId = btn.dataset.profile;
-      if (!DRONE_PROFILES[profileId] || profileId === state.profileId) return;
-      state.profileId = profileId;
-      saveProfile(profileId);
+    els.dronePreset.addEventListener('change', () => {
+      state.setup.presetId = els.dronePreset.value;
+      saveSetup();
       renderAll();
+    });
+
+    els.customDroneName.addEventListener('input', () => {
+      state.setup.customName = els.customDroneName.value.slice(0, 40);
+      saveSetup();
+      renderAll();
+    });
+
+    els.customWeight.addEventListener('input', () => {
+      const val = Number(els.customWeight.value);
+      if (Number.isFinite(val) && val >= 20) {
+        state.setup.weightGrams = clamp(val, 20, 25000);
+        saveSetup();
+        renderAll();
+      }
+    });
+
+    els.customMaxWind.addEventListener('input', () => {
+      const raw = els.customMaxWind.value.trim();
+      if (raw === '') {
+        state.setup.maxSpecMs = null;
+        saveSetup();
+        renderAll();
+        return;
+      }
+      const val = Number(raw);
+      if (Number.isFinite(val) && val >= 4 && val <= 20) {
+        state.setup.maxSpecMs = val;
+        saveSetup();
+        renderAll();
+      }
+    });
+
+    els.weightChips.addEventListener('click', (e) => {
+      const btn = e.target.closest('.mini-chip');
+      if (!btn) return;
+      const w = Number(btn.dataset.weight);
+      if (!Number.isFinite(w)) return;
+      state.setup.weightGrams = w;
+      els.customWeight.value = String(w);
+      saveSetup();
+      renderAll();
+    });
+
+    els.customPropguards.addEventListener('change', () => {
+      state.setup.hasPropGuards = els.customPropguards.checked;
+      saveSetup();
+      renderAll();
+    });
+
+    els.altitudeSlider.addEventListener('input', () => {
+      const alt = clamp(Number(els.altitudeSlider.value), 10, 120);
+      state.setup.altitudeM = alt;
+      saveSetup();
+      renderAll();
+    });
+
+    els.altitudeChips.addEventListener('click', (e) => {
+      const btn = e.target.closest('.alt-chip');
+      if (!btn) return;
+      const alt = clamp(Number(btn.dataset.alt), 10, 120);
+      state.setup.altitudeM = alt;
+      saveSetup();
+      renderAll();
+    });
+
+    els.heroProfileTag.addEventListener('click', () => {
+      els.setupSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
 
@@ -1233,7 +1548,7 @@
 
   async function init() {
     bindEvents();
-    renderProfileSwitcher();
+    renderSetupControls(null);
     renderChips();
 
     const hasSavedCity = Boolean(loadSavedCity());
